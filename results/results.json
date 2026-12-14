@@ -1,0 +1,1296 @@
+{
+ "selected": "B",
+ "train_meta": {
+  "A": {
+   "config": "A",
+   "args": {
+    "config": "A",
+    "steps": 18000,
+    "batch": 64,
+    "lr": 0.0002,
+    "warmup": 500,
+    "ema": 0.999,
+    "lambda_p": 1.0,
+    "lambda_m": 2.0,
+    "seed": 0,
+    "data": null,
+    "split": "splits/split.json",
+    "out": "../out/A",
+    "workers": 2,
+    "time_cap_min": 175.0,
+    "ckpt_every_min": 15.0,
+    "log_every": 100,
+    "sample_steps": 50,
+    "sample_every": 3000
+   },
+   "params": 18538627,
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "steps_done": 18000,
+   "train_seconds": 8726.7,
+   "sec_per_step": 0.4848,
+   "stopped_by_time_cap": false,
+   "quick_val": {
+    "offmask_mse01": 0.0112672820687294,
+    "inmask_mse01": 0.14383549988269806
+   }
+  },
+  "B": {
+   "config": "B",
+   "args": {
+    "config": "B",
+    "steps": 18000,
+    "batch": 64,
+    "lr": 0.0002,
+    "warmup": 500,
+    "ema": 0.999,
+    "lambda_p": 1.0,
+    "lambda_m": 2.0,
+    "seed": 0,
+    "data": null,
+    "split": "splits/split.json",
+    "out": "../out/B",
+    "workers": 2,
+    "time_cap_min": 175.0,
+    "ckpt_every_min": 15.0,
+    "log_every": 100,
+    "sample_steps": 50,
+    "sample_every": 3000
+   },
+   "params": 18538627,
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "steps_done": 18000,
+   "train_seconds": 8101.3,
+   "sec_per_step": 0.4501,
+   "stopped_by_time_cap": false,
+   "quick_val": {
+    "offmask_mse01": 0.004505848977714777,
+    "inmask_mse01": 0.13484619557857513
+   }
+  },
+  "C": {
+   "config": "C",
+   "args": {
+    "config": "C",
+    "steps": 18000,
+    "batch": 64,
+    "lr": 0.0002,
+    "warmup": 500,
+    "ema": 0.999,
+    "lambda_p": 1.0,
+    "lambda_m": 2.0,
+    "seed": 0,
+    "data": null,
+    "split": "splits/split.json",
+    "out": "../out/C",
+    "workers": 2,
+    "time_cap_min": 175.0,
+    "ckpt_every_min": 15.0,
+    "log_every": 100,
+    "sample_steps": 50,
+    "sample_every": 3000
+   },
+   "params": 18538627,
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "steps_done": 18000,
+   "train_seconds": 8770.6,
+   "sec_per_step": 0.4873,
+   "stopped_by_time_cap": false,
+   "quick_val": {
+    "offmask_mse01": 0.027145106345415115,
+    "inmask_mse01": 0.12294211238622665
+   }
+  }
+ },
+ "quality": [
+  {
+   "config": "procedural",
+   "family": "line",
+   "offmask_mse": 0.0,
+   "offmask_psnr": 100.0,
+   "offmask_ssim": 0.9807400703430176,
+   "seam_mse": 0.0,
+   "adherence": 1.0,
+   "inmask_change": 0.18268945813179016
+  },
+  {
+   "config": "A",
+   "family": "line",
+   "offmask_mse": 0.008686529472470284,
+   "offmask_psnr": 27.80518913269043,
+   "offmask_ssim": 0.8762831091880798,
+   "seam_mse": 0.010527865029871464,
+   "adherence": 0.3684988021850586,
+   "inmask_change": 0.2536994516849518
+  },
+  {
+   "config": "B",
+   "family": "line",
+   "offmask_mse": 0.003218331839889288,
+   "offmask_psnr": 32.72539520263672,
+   "offmask_ssim": 0.9175211191177368,
+   "seam_mse": 0.0038758458103984594,
+   "adherence": 0.4946468472480774,
+   "inmask_change": 0.22892805933952332
+  },
+  {
+   "config": "C",
+   "family": "line",
+   "offmask_mse": 0.02022942528128624,
+   "offmask_psnr": 22.497167587280273,
+   "offmask_ssim": 0.8379895687103271,
+   "seam_mse": 0.021381359547376633,
+   "adherence": 0.21116414666175842,
+   "inmask_change": 0.23444271087646484
+  },
+  {
+   "config": "C + recomp.",
+   "family": "line",
+   "offmask_mse": 0.0,
+   "offmask_psnr": 100.0,
+   "offmask_ssim": 0.9814878702163696,
+   "seam_mse": 0.0,
+   "adherence": 1.0,
+   "inmask_change": 0.17207574844360352
+  },
+  {
+   "config": "procedural",
+   "family": "blob",
+   "offmask_mse": 0.0,
+   "offmask_psnr": 100.0,
+   "offmask_ssim": 0.991405725479126,
+   "seam_mse": 0.0,
+   "adherence": 1.0,
+   "inmask_change": 0.08582285791635513
+  },
+  {
+   "config": "A",
+   "family": "blob",
+   "offmask_mse": 0.007523512002080679,
+   "offmask_psnr": 27.945293426513672,
+   "offmask_ssim": 0.8927980661392212,
+   "seam_mse": 0.008716613054275513,
+   "adherence": 0.5301162004470825,
+   "inmask_change": 0.2332201600074768
+  },
+  {
+   "config": "B",
+   "family": "blob",
+   "offmask_mse": 0.0027034548111259937,
+   "offmask_psnr": 33.3077392578125,
+   "offmask_ssim": 0.9311915636062622,
+   "seam_mse": 0.0031194384209811687,
+   "adherence": 0.685298502445221,
+   "inmask_change": 0.2133655995130539
+  },
+  {
+   "config": "C",
+   "family": "blob",
+   "offmask_mse": 0.019036822021007538,
+   "offmask_psnr": 23.075660705566406,
+   "offmask_ssim": 0.8586516380310059,
+   "seam_mse": 0.02045515738427639,
+   "adherence": 0.3239520788192749,
+   "inmask_change": 0.2098798155784607
+  },
+  {
+   "config": "C + recomp.",
+   "family": "blob",
+   "offmask_mse": 0.0,
+   "offmask_psnr": 100.0,
+   "offmask_ssim": 0.987666666507721,
+   "seam_mse": 0.0,
+   "adherence": 1.0,
+   "inmask_change": 0.1183706521987915
+  }
+ ],
+ "diversity_lpips": {
+  "A|line": 0.13998359441757202,
+  "B|line": 0.1195945218205452,
+  "C|line": 0.17437943816184998,
+  "procedural|line": 0.09116412699222565,
+  "A|blob": 0.19945663213729858,
+  "B|blob": 0.18064719438552856,
+  "C|blob": 0.22630614042282104,
+  "procedural|blob": 0.13354083895683289
+ },
+ "memorisation": {
+  "A": {
+   "nn_ratio": 1.033696174621582,
+   "near_dup": 0.001953125
+  },
+  "B": {
+   "nn_ratio": 1.0289229154586792,
+   "near_dup": 0.0
+  },
+  "C": {
+   "nn_ratio": 1.0286346673965454,
+   "near_dup": 0.0
+  }
+ },
+ "utility_runs": [
+  {
+   "category": "leather",
+   "condition": "Proc",
+   "seed": 0,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.9771142622116025,
+   "train_s": 377.4065434932709,
+   "pixel_auroc": 0.8876477509544134,
+   "image_auroc": 0.515625,
+   "iou": 0.13215293323928975,
+   "pixel_auroc_by_type": {
+    "color": 0.9795701996576545,
+    "cut": 0.8860048798167308,
+    "fold": 0.8344302301102616,
+    "glue": 0.967958935023006,
+    "poke": 0.8849666546851118
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc",
+   "seed": 1,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.9789245327469766,
+   "train_s": 368.0391495227814,
+   "pixel_auroc": 0.8740247700412769,
+   "image_auroc": 0.5050951086956521,
+   "iou": 0.15223810724188844,
+   "pixel_auroc_by_type": {
+    "color": 0.9797217494075362,
+    "cut": 0.8423626751184893,
+    "fold": 0.8280407579918357,
+    "glue": 0.9514669512477816,
+    "poke": 0.8954498600059352
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc",
+   "seed": 2,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.9786082625830866,
+   "train_s": 367.2216227054596,
+   "pixel_auroc": 0.9020505833458983,
+   "image_auroc": 0.5417798913043479,
+   "iou": 0.10481952872109616,
+   "pixel_auroc_by_type": {
+    "color": 0.982950211548031,
+    "cut": 0.8871662553094755,
+    "fold": 0.8743368373730147,
+    "glue": 0.9812721468219825,
+    "poke": 0.8960239648741524
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Aug 0.5",
+   "seed": 0,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.9749290259422418,
+   "train_s": 368.3507285118103,
+   "pixel_auroc": 0.9235347008728505,
+   "image_auroc": 0.6875000000000001,
+   "iou": 0.1707944463137762,
+   "pixel_auroc_by_type": {
+    "color": 0.9836398708082553,
+    "cut": 0.854981666137747,
+    "fold": 0.8850681185465716,
+    "glue": 0.9623038758057199,
+    "poke": 0.9025994313120154
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Aug 0.5",
+   "seed": 1,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.975087433995905,
+   "train_s": 367.54204058647156,
+   "pixel_auroc": 0.9140535891506548,
+   "image_auroc": 0.5463654891304347,
+   "iou": 0.165431374089032,
+   "pixel_auroc_by_type": {
+    "color": 0.9654861896419524,
+    "cut": 0.8041369268737287,
+    "fold": 0.8819098124447233,
+    "glue": 0.9655490650919234,
+    "poke": 0.90688787630854
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Aug 0.5",
+   "seed": 2,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.975762910798122,
+   "train_s": 367.7521002292633,
+   "pixel_auroc": 0.8861379547405801,
+   "image_auroc": 0.4969429347826087,
+   "iou": 0.13438877461063767,
+   "pixel_auroc_by_type": {
+    "color": 0.9660251284061059,
+    "cut": 0.8033225272367722,
+    "fold": 0.8363496961198859,
+    "glue": 0.9677777446910408,
+    "poke": 0.8629626222606693
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Proc 0.5",
+   "seed": 0,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.9804633098605363,
+   "train_s": 366.66173481941223,
+   "pixel_auroc": 0.904014448450019,
+   "image_auroc": 0.5669157608695653,
+   "iou": 0.1316684605489655,
+   "pixel_auroc_by_type": {
+    "color": 0.9852455617911626,
+    "cut": 0.8952130960885675,
+    "fold": 0.8482268627527683,
+    "glue": 0.970418356138806,
+    "poke": 0.9074127503305794
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Proc 0.5",
+   "seed": 1,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.9799028983375019,
+   "train_s": 368.2263524532318,
+   "pixel_auroc": 0.8674870636534693,
+   "image_auroc": 0.9301970108695653,
+   "iou": 0.18691284504140793,
+   "pixel_auroc_by_type": {
+    "color": 0.9856550123344638,
+    "cut": 0.7960533020687963,
+    "fold": 0.8838154644006565,
+    "glue": 0.946008504660364,
+    "poke": 0.8586436917917766
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Proc 0.5",
+   "seed": 2,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.980222969594164,
+   "train_s": 367.9939384460449,
+   "pixel_auroc": 0.9060616087142538,
+   "image_auroc": 0.6717051630434783,
+   "iou": 0.11846570674413083,
+   "pixel_auroc_by_type": {
+    "color": 0.9866793588372231,
+    "cut": 0.8626349095839736,
+    "fold": 0.8887677456801976,
+    "glue": 0.9722460118764052,
+    "poke": 0.9018326015311646
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM 0.5",
+   "seed": 0,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.9793917527794662,
+   "train_s": 367.760626077652,
+   "pixel_auroc": 0.8641386620128814,
+   "image_auroc": 0.515625,
+   "iou": 0.08839138671850816,
+   "pixel_auroc_by_type": {
+    "color": 0.9862082561526816,
+    "cut": 0.8688966091520319,
+    "fold": 0.7801382921412063,
+    "glue": 0.9694443528082736,
+    "poke": 0.8832603961810898
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM 0.5",
+   "seed": 1,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.9795572201741313,
+   "train_s": 367.80841422080994,
+   "pixel_auroc": 0.8996136926856794,
+   "image_auroc": 0.9906589673913043,
+   "iou": 0.12461941513842668,
+   "pixel_auroc_by_type": {
+    "color": 0.9837325443747035,
+    "cut": 0.8822712982108742,
+    "fold": 0.8425042463373705,
+    "glue": 0.9652568946812269,
+    "poke": 0.8882171774202552
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM 0.5",
+   "seed": 2,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.9801584966358696,
+   "train_s": 367.4994385242462,
+   "pixel_auroc": 0.9032589484614989,
+   "image_auroc": 0.5771059782608696,
+   "iou": 0.15965177616289794,
+   "pixel_auroc_by_type": {
+    "color": 0.9842286760611303,
+    "cut": 0.850599808903994,
+    "fold": 0.8677567427529332,
+    "glue": 0.9817508488067602,
+    "poke": 0.8990776845480756
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Aug 1.0",
+   "seed": 0,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.9757351429158956,
+   "train_s": 368.13698410987854,
+   "pixel_auroc": 0.9010406080221299,
+   "image_auroc": 0.5572350543478262,
+   "iou": 0.17318500735116224,
+   "pixel_auroc_by_type": {
+    "color": 0.9699336697817983,
+    "cut": 0.7501585254739843,
+    "fold": 0.8598430208060549,
+    "glue": 0.9573748688595682,
+    "poke": 0.8370505320883983
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Aug 1.0",
+   "seed": 1,
+   "threshold": 0.39999999999999997,
+   "val_iou": 0.9737613603048959,
+   "train_s": 368.11820697784424,
+   "pixel_auroc": 0.9228280556502441,
+   "image_auroc": 0.9716372282608695,
+   "iou": 0.1840743692901242,
+   "pixel_auroc_by_type": {
+    "color": 0.9770073418059109,
+    "cut": 0.8315385867653262,
+    "fold": 0.9149531413144247,
+    "glue": 0.9711020427760508,
+    "poke": 0.9080856461173511
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Aug 1.0",
+   "seed": 2,
+   "threshold": 0.35,
+   "val_iou": 0.9771075972267043,
+   "train_s": 367.82808089256287,
+   "pixel_auroc": 0.9030023067944423,
+   "image_auroc": 0.4938858695652174,
+   "iou": 0.1440145639467092,
+   "pixel_auroc_by_type": {
+    "color": 0.9723860605176214,
+    "cut": 0.7823489441947676,
+    "fold": 0.8674549902581816,
+    "glue": 0.9568486454346099,
+    "poke": 0.8981621435676863
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Proc 1.0",
+   "seed": 0,
+   "threshold": 0.6,
+   "val_iou": 0.981736415231437,
+   "train_s": 367.6223750114441,
+   "pixel_auroc": 0.9022983549123441,
+   "image_auroc": 0.5320991847826086,
+   "iou": 0.15866303188337086,
+   "pixel_auroc_by_type": {
+    "color": 0.9749066668989097,
+    "cut": 0.877131885541908,
+    "fold": 0.8880831356881557,
+    "glue": 0.9446941362618533,
+    "poke": 0.8714877324186509
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Proc 1.0",
+   "seed": 1,
+   "threshold": 0.65,
+   "val_iou": 0.9819761385301806,
+   "train_s": 368.4986803531647,
+   "pixel_auroc": 0.9229794028451312,
+   "image_auroc": 0.5315896739130435,
+   "iou": 0.16978394368306748,
+   "pixel_auroc_by_type": {
+    "color": 0.9896792592851948,
+    "cut": 0.8498089503998084,
+    "fold": 0.9219138345173434,
+    "glue": 0.9676948531732685,
+    "poke": 0.9143287324998761
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+Proc 1.0",
+   "seed": 2,
+   "threshold": 0.6,
+   "val_iou": 0.9820025920980284,
+   "train_s": 368.7317245006561,
+   "pixel_auroc": 0.8804529770751156,
+   "image_auroc": 0.9493885869565217,
+   "iou": 0.08646616541353383,
+   "pixel_auroc_by_type": {
+    "color": 0.980262348238224,
+    "cut": 0.8364478487307906,
+    "fold": 0.8409750497239366,
+    "glue": 0.9518070597175539,
+    "poke": 0.8737007686777848
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM 1.0",
+   "seed": 0,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.9787605070830966,
+   "train_s": 367.89070773124695,
+   "pixel_auroc": 0.903694788549441,
+   "image_auroc": 0.515625,
+   "iou": 0.11370744013862162,
+   "pixel_auroc_by_type": {
+    "color": 0.9812689541367323,
+    "cut": 0.869253834844767,
+    "fold": 0.8712100157258286,
+    "glue": 0.9682819837027447,
+    "poke": 0.8851739815059522
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM 1.0",
+   "seed": 1,
+   "threshold": 0.6,
+   "val_iou": 0.9804106401154741,
+   "train_s": 369.02016854286194,
+   "pixel_auroc": 0.8867848888022858,
+   "image_auroc": 0.515625,
+   "iou": 0.1382606945887455,
+   "pixel_auroc_by_type": {
+    "color": 0.9738253524058489,
+    "cut": 0.8522165019316706,
+    "fold": 0.8321921226808623,
+    "glue": 0.9564197520192412,
+    "poke": 0.8555064146915514
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM 1.0",
+   "seed": 2,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.9778316421660026,
+   "train_s": 369.1060678958893,
+   "pixel_auroc": 0.9392226538790238,
+   "image_auroc": 0.828125,
+   "iou": 0.09953845649151229,
+   "pixel_auroc_by_type": {
+    "color": 0.9897748390650888,
+    "cut": 0.9237274407298894,
+    "fold": 0.9432098837784629,
+    "glue": 0.9839040151861602,
+    "poke": 0.9306612081114667
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM[A] 1.0",
+   "seed": 0,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.9779547926280826,
+   "train_s": 369.01362776756287,
+   "pixel_auroc": 0.8914341008541662,
+   "image_auroc": 0.53125,
+   "iou": 0.11353535741368222,
+   "pixel_auroc_by_type": {
+    "color": 0.9833722647284587,
+    "cut": 0.8561932500116229,
+    "fold": 0.8538706211065191,
+    "glue": 0.970368271775117,
+    "poke": 0.8288554328980039
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM[A] 1.0",
+   "seed": 1,
+   "threshold": 0.65,
+   "val_iou": 0.979345904537419,
+   "train_s": 369.88865089416504,
+   "pixel_auroc": 0.883012687528337,
+   "image_auroc": 0.915930706521739,
+   "iou": 0.10188547737122912,
+   "pixel_auroc_by_type": {
+    "color": 0.9731545077237763,
+    "cut": 0.8234469002792626,
+    "fold": 0.8476018281073888,
+    "glue": 0.9567189599758272,
+    "poke": 0.8471679132137426
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM[A] 1.0",
+   "seed": 2,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.9795251963639573,
+   "train_s": 369.7482590675354,
+   "pixel_auroc": 0.9264080408688293,
+   "image_auroc": 0.9840353260869565,
+   "iou": 0.08967277758876972,
+   "pixel_auroc_by_type": {
+    "color": 0.982364327924495,
+    "cut": 0.887219679562995,
+    "fold": 0.939982562169348,
+    "glue": 0.9789738475474872,
+    "poke": 0.9056298595783597
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM[C] 1.0",
+   "seed": 0,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.9795768295552593,
+   "train_s": 369.60762667655945,
+   "pixel_auroc": 0.9284941475636124,
+   "image_auroc": 0.515625,
+   "iou": 0.12557248108323377,
+   "pixel_auroc_by_type": {
+    "color": 0.9853886396416084,
+    "cut": 0.8913735841846172,
+    "fold": 0.9248097165104205,
+    "glue": 0.9811843944591445,
+    "poke": 0.9054370802687415
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM[C] 1.0",
+   "seed": 1,
+   "threshold": 0.39999999999999997,
+   "val_iou": 0.9802011252033795,
+   "train_s": 369.62058544158936,
+   "pixel_auroc": 0.8797713005602746,
+   "image_auroc": 0.5625,
+   "iou": 0.13264674842607083,
+   "pixel_auroc_by_type": {
+    "color": 0.9774339167507601,
+    "cut": 0.8086197900024961,
+    "fold": 0.8467124741054864,
+    "glue": 0.9643805925669182,
+    "poke": 0.7988651700122043
+   }
+  },
+  {
+   "category": "leather",
+   "condition": "Proc+DDPM[C] 1.0",
+   "seed": 2,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.9794606459705236,
+   "train_s": 368.96195793151855,
+   "pixel_auroc": 0.9132136111702284,
+   "image_auroc": 0.515625,
+   "iou": 0.08531732635205921,
+   "pixel_auroc_by_type": {
+    "color": 0.9828566051468253,
+    "cut": 0.8862535414230246,
+    "fold": 0.8816987228465739,
+    "glue": 0.978036202178706,
+    "poke": 0.8942229017195427
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc",
+   "seed": 0,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.8757504369632951,
+   "train_s": 361.46883821487427,
+   "pixel_auroc": 0.9422069699837272,
+   "image_auroc": 0.8699494949494949,
+   "iou": 0.6170804456797466,
+   "pixel_auroc_by_type": {
+    "crack": 0.9172239938540665,
+    "glue_strip": 0.9788982699300216,
+    "gray_stroke": 0.9681337854585743,
+    "oil": 0.9288454769516319,
+    "rough": 0.8967890147195582
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc",
+   "seed": 1,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.8701139134410241,
+   "train_s": 371.407363653183,
+   "pixel_auroc": 0.9351329351902106,
+   "image_auroc": 0.702922077922078,
+   "iou": 0.6041420053055749,
+   "pixel_auroc_by_type": {
+    "crack": 0.9120115135074257,
+    "glue_strip": 0.968750449777167,
+    "gray_stroke": 0.951644280545925,
+    "oil": 0.9189127356397099,
+    "rough": 0.8915371723063416
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc",
+   "seed": 2,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.8725829780755177,
+   "train_s": 371.8741829395294,
+   "pixel_auroc": 0.9375488256766472,
+   "image_auroc": 0.6251803751803753,
+   "iou": 0.5798819162306725,
+   "pixel_auroc_by_type": {
+    "crack": 0.9220864615084555,
+    "glue_strip": 0.9722051442239443,
+    "gray_stroke": 0.9692421107202378,
+    "oil": 0.944561249580782,
+    "rough": 0.8869645937446352
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Aug 0.5",
+   "seed": 0,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.8710102572918458,
+   "train_s": 371.79072880744934,
+   "pixel_auroc": 0.9421127573638841,
+   "image_auroc": 0.9244227994227994,
+   "iou": 0.6469988849155996,
+   "pixel_auroc_by_type": {
+    "crack": 0.917829964240311,
+    "glue_strip": 0.9823790496127414,
+    "gray_stroke": 0.9858246064945386,
+    "oil": 0.9362517224184539,
+    "rough": 0.862821213922886
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Aug 0.5",
+   "seed": 1,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.8714662034474202,
+   "train_s": 371.1312255859375,
+   "pixel_auroc": 0.9405973501334552,
+   "image_auroc": 0.9500360750360751,
+   "iou": 0.6139741233745555,
+   "pixel_auroc_by_type": {
+    "crack": 0.9155972089252716,
+    "glue_strip": 0.9780773131990376,
+    "gray_stroke": 0.9634964605928736,
+    "oil": 0.9310543164448474,
+    "rough": 0.8718867157280586
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Aug 0.5",
+   "seed": 2,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.8715092324126354,
+   "train_s": 371.6586842536926,
+   "pixel_auroc": 0.9428441011391521,
+   "image_auroc": 0.5183982683982684,
+   "iou": 0.5733870314052664,
+   "pixel_auroc_by_type": {
+    "crack": 0.9212718494281732,
+    "glue_strip": 0.9739417383929578,
+    "gray_stroke": 0.9690858652187203,
+    "oil": 0.9446993708558359,
+    "rough": 0.8690844074987166
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Proc 0.5",
+   "seed": 0,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.8805442876459274,
+   "train_s": 371.3900067806244,
+   "pixel_auroc": 0.952816044303859,
+   "image_auroc": 0.6829004329004329,
+   "iou": 0.6367991098974676,
+   "pixel_auroc_by_type": {
+    "crack": 0.9226672898831929,
+    "glue_strip": 0.9824480281704904,
+    "gray_stroke": 0.9774376430147482,
+    "oil": 0.9664835004261386,
+    "rough": 0.8985140739394311
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Proc 0.5",
+   "seed": 1,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.8871993258771258,
+   "train_s": 372.62596797943115,
+   "pixel_auroc": 0.9266965468863132,
+   "image_auroc": 0.828102453102453,
+   "iou": 0.5963252978527399,
+   "pixel_auroc_by_type": {
+    "crack": 0.9026315526314843,
+    "glue_strip": 0.9786654467810044,
+    "gray_stroke": 0.9544269432023528,
+    "oil": 0.9144628604946725,
+    "rough": 0.8591530805295262
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Proc 0.5",
+   "seed": 2,
+   "threshold": 0.6,
+   "val_iou": 0.8819617543525831,
+   "train_s": 371.8022835254669,
+   "pixel_auroc": 0.9322256894062084,
+   "image_auroc": 0.7617243867243867,
+   "iou": 0.494414230512919,
+   "pixel_auroc_by_type": {
+    "crack": 0.914968691819905,
+    "glue_strip": 0.9690989847485262,
+    "gray_stroke": 0.9338748400480132,
+    "oil": 0.926483171930228,
+    "rough": 0.883354212058559
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM 0.5",
+   "seed": 0,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.876932744306497,
+   "train_s": 371.2075181007385,
+   "pixel_auroc": 0.9467422038235244,
+   "image_auroc": 0.9251443001443002,
+   "iou": 0.6091028965108527,
+   "pixel_auroc_by_type": {
+    "crack": 0.9104835693611804,
+    "glue_strip": 0.9807610133600387,
+    "gray_stroke": 0.9460494040345059,
+    "oil": 0.94902182578471,
+    "rough": 0.8881809905826017
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM 0.5",
+   "seed": 1,
+   "threshold": 0.49999999999999994,
+   "val_iou": 0.8831621686171484,
+   "train_s": 372.7625012397766,
+   "pixel_auroc": 0.9566343338600196,
+   "image_auroc": 0.8255772005772006,
+   "iou": 0.6340259481410891,
+   "pixel_auroc_by_type": {
+    "crack": 0.915541894902681,
+    "glue_strip": 0.9736339214350472,
+    "gray_stroke": 0.9723497580068705,
+    "oil": 0.9556765129939273,
+    "rough": 0.926310281252353
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM 0.5",
+   "seed": 2,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.8802831702843167,
+   "train_s": 370.86604952812195,
+   "pixel_auroc": 0.9430848010180003,
+   "image_auroc": 0.683802308802309,
+   "iou": 0.5699308886604963,
+   "pixel_auroc_by_type": {
+    "crack": 0.9116875044416273,
+    "glue_strip": 0.9669565994965369,
+    "gray_stroke": 0.9521011296816114,
+    "oil": 0.944130502249281,
+    "rough": 0.8869973247100085
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Aug 1.0",
+   "seed": 0,
+   "threshold": 0.6,
+   "val_iou": 0.8636143018928976,
+   "train_s": 372.76714873313904,
+   "pixel_auroc": 0.9342713057469578,
+   "image_auroc": 0.8944805194805195,
+   "iou": 0.6208060069588985,
+   "pixel_auroc_by_type": {
+    "crack": 0.9182344645237642,
+    "glue_strip": 0.9746841287437769,
+    "gray_stroke": 0.9842958874027443,
+    "oil": 0.9316552220289466,
+    "rough": 0.849161721005834
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Aug 1.0",
+   "seed": 1,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.869316396392965,
+   "train_s": 373.6143970489502,
+   "pixel_auroc": 0.94633572512632,
+   "image_auroc": 0.6424963924963926,
+   "iou": 0.6306889846122405,
+   "pixel_auroc_by_type": {
+    "crack": 0.9017738014567501,
+    "glue_strip": 0.9731427072231221,
+    "gray_stroke": 0.9744204869802432,
+    "oil": 0.9469977887096834,
+    "rough": 0.8798549340732031
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Aug 1.0",
+   "seed": 2,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.8685545064052832,
+   "train_s": 373.44735383987427,
+   "pixel_auroc": 0.9434459534275573,
+   "image_auroc": 0.8262987012987013,
+   "iou": 0.5930340598370012,
+   "pixel_auroc_by_type": {
+    "crack": 0.9205222856435973,
+    "glue_strip": 0.9745230629515077,
+    "gray_stroke": 0.9743060833137974,
+    "oil": 0.9566708804153149,
+    "rough": 0.867764283973454
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Proc 1.0",
+   "seed": 0,
+   "threshold": 0.6,
+   "val_iou": 0.8823434258853978,
+   "train_s": 371.0797679424286,
+   "pixel_auroc": 0.9469668974947307,
+   "image_auroc": 0.8535353535353536,
+   "iou": 0.6079879523862927,
+   "pixel_auroc_by_type": {
+    "crack": 0.915620470682934,
+    "glue_strip": 0.982896439073163,
+    "gray_stroke": 0.9632873883764076,
+    "oil": 0.963980469236886,
+    "rough": 0.8690377277309008
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Proc 1.0",
+   "seed": 1,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.8884375356748735,
+   "train_s": 371.9208583831787,
+   "pixel_auroc": 0.9423735976570146,
+   "image_auroc": 0.6231962481962482,
+   "iou": 0.6252987978432732,
+   "pixel_auroc_by_type": {
+    "crack": 0.9037021748610196,
+    "glue_strip": 0.9804370244788239,
+    "gray_stroke": 0.9686742063356729,
+    "oil": 0.9534399306839968,
+    "rough": 0.8771344854405346
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+Proc 1.0",
+   "seed": 2,
+   "threshold": 0.6,
+   "val_iou": 0.8869856139176983,
+   "train_s": 372.6681571006775,
+   "pixel_auroc": 0.9236238945106757,
+   "image_auroc": 0.39935064935064934,
+   "iou": 0.5211224713591833,
+   "pixel_auroc_by_type": {
+    "crack": 0.922491394560239,
+    "glue_strip": 0.9673649746199874,
+    "gray_stroke": 0.9320926865497615,
+    "oil": 0.9351793770364588,
+    "rough": 0.8304242135092056
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM 1.0",
+   "seed": 0,
+   "threshold": 0.5499999999999999,
+   "val_iou": 0.8823551964420929,
+   "train_s": 371.03888034820557,
+   "pixel_auroc": 0.943242301843941,
+   "image_auroc": 0.9260461760461761,
+   "iou": 0.5888076858101905,
+   "pixel_auroc_by_type": {
+    "crack": 0.9195321443954829,
+    "glue_strip": 0.9723511539409257,
+    "gray_stroke": 0.930526425800659,
+    "oil": 0.9609702914729404,
+    "rough": 0.8625288785863087
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM 1.0",
+   "seed": 1,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.8816695434456858,
+   "train_s": 371.81117272377014,
+   "pixel_auroc": 0.9538540937950662,
+   "image_auroc": 0.935064935064935,
+   "iou": 0.6211263178002494,
+   "pixel_auroc_by_type": {
+    "crack": 0.9289597734922961,
+    "glue_strip": 0.9728579386104073,
+    "gray_stroke": 0.9724326150283357,
+    "oil": 0.9475036344387426,
+    "rough": 0.9157842786855174
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM 1.0",
+   "seed": 2,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.8852760207840923,
+   "train_s": 372.2677323818207,
+   "pixel_auroc": 0.949715960923819,
+   "image_auroc": 0.7945526695526697,
+   "iou": 0.5835243326621175,
+   "pixel_auroc_by_type": {
+    "crack": 0.9271212556511232,
+    "glue_strip": 0.974822485315193,
+    "gray_stroke": 0.9495183749827041,
+    "oil": 0.9505755075243755,
+    "rough": 0.9160952481340023
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM[A] 1.0",
+   "seed": 0,
+   "threshold": 0.39999999999999997,
+   "val_iou": 0.8851012153491619,
+   "train_s": 369.99246883392334,
+   "pixel_auroc": 0.9388874678957326,
+   "image_auroc": 0.8091630591630592,
+   "iou": 0.6309038601703338,
+   "pixel_auroc_by_type": {
+    "crack": 0.9006141412141583,
+    "glue_strip": 0.9743898691620557,
+    "gray_stroke": 0.9612918576528552,
+    "oil": 0.9448257966564478,
+    "rough": 0.8574508849633116
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM[A] 1.0",
+   "seed": 1,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.8882314644607843,
+   "train_s": 371.0964148044586,
+   "pixel_auroc": 0.9625543904525571,
+   "image_auroc": 0.8777056277056278,
+   "iou": 0.643794327606521,
+   "pixel_auroc_by_type": {
+    "crack": 0.9255758584525934,
+    "glue_strip": 0.9772765735526321,
+    "gray_stroke": 0.9611723773309767,
+    "oil": 0.9714474944177227,
+    "rough": 0.9307953416769891
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM[A] 1.0",
+   "seed": 2,
+   "threshold": 0.44999999999999996,
+   "val_iou": 0.8829806561421291,
+   "train_s": 370.66400146484375,
+   "pixel_auroc": 0.9445711645007833,
+   "image_auroc": 0.8654401154401153,
+   "iou": 0.6022885549857805,
+   "pixel_auroc_by_type": {
+    "crack": 0.9112104213106501,
+    "glue_strip": 0.9754563429025732,
+    "gray_stroke": 0.961116399408262,
+    "oil": 0.9513098034731741,
+    "rough": 0.8900251141872138
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM[C] 1.0",
+   "seed": 0,
+   "threshold": 0.39999999999999997,
+   "val_iou": 0.8824706152609212,
+   "train_s": 370.6415786743164,
+   "pixel_auroc": 0.9448166049051882,
+   "image_auroc": 0.856060606060606,
+   "iou": 0.6356673289381162,
+   "pixel_auroc_by_type": {
+    "crack": 0.9149053778044998,
+    "glue_strip": 0.9832646209659117,
+    "gray_stroke": 0.9369478075386063,
+    "oil": 0.9513975886719797,
+    "rough": 0.8695283691269381
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM[C] 1.0",
+   "seed": 1,
+   "threshold": 0.39999999999999997,
+   "val_iou": 0.8886140505023494,
+   "train_s": 371.51912117004395,
+   "pixel_auroc": 0.9470572631939004,
+   "image_auroc": 0.9888167388167387,
+   "iou": 0.5960809239369885,
+   "pixel_auroc_by_type": {
+    "crack": 0.9133709134693612,
+    "glue_strip": 0.9771012798912322,
+    "gray_stroke": 0.9761278520341506,
+    "oil": 0.9322792498222386,
+    "rough": 0.9138982883284673
+   }
+  },
+  {
+   "category": "tile",
+   "condition": "Proc+DDPM[C] 1.0",
+   "seed": 2,
+   "threshold": 0.39999999999999997,
+   "val_iou": 0.8871625185824582,
+   "train_s": 371.73589611053467,
+   "pixel_auroc": 0.9394345767182284,
+   "image_auroc": 0.6513347763347764,
+   "iou": 0.5438046306799226,
+   "pixel_auroc_by_type": {
+    "crack": 0.9146478934573258,
+    "glue_strip": 0.970545522154392,
+    "gray_stroke": 0.9484051471126952,
+    "oil": 0.9480074107430739,
+    "rough": 0.8861821885679727
+   }
+  }
+ ],
+ "utility_ci": {
+  "leather": {
+   "Proc": [
+    0.8426777110461334,
+    0.9253258564269832
+   ],
+   "Proc+Aug 0.5": [
+    0.8873592004207326,
+    0.9278921276801704
+   ],
+   "Proc+Proc 0.5": [
+    0.8625095805021435,
+    0.9207226528707861
+   ],
+   "Proc+DDPM 0.5": [
+    0.8635459171401126,
+    0.9189998488015809
+   ],
+   "Proc+Aug 1.0": [
+    0.889850979451876,
+    0.9270368231885621
+   ],
+   "Proc+Proc 1.0": [
+    0.8793480189153632,
+    0.9256075146215111
+   ],
+   "Proc+DDPM 1.0": [
+    0.8914020487290514,
+    0.9296203252745114
+   ],
+   "Proc+DDPM[A] 1.0": [
+    0.8825130698478565,
+    0.9188385172167763
+   ],
+   "Proc+DDPM[C] 1.0": [
+    0.8879937263748212,
+    0.9277117604971588
+   ]
+  },
+  "tile": {
+   "Proc": [
+    0.9265304659800507,
+    0.9493972785736822
+   ],
+   "Proc+Aug 0.5": [
+    0.9280494170784626,
+    0.9552578284673983
+   ],
+   "Proc+Proc 0.5": [
+    0.9234975745549379,
+    0.9498482927350436
+   ],
+   "Proc+DDPM 0.5": [
+    0.9378358557404332,
+    0.9590520197908463
+   ],
+   "Proc+Aug 1.0": [
+    0.9272905965717777,
+    0.9549810887067132
+   ],
+   "Proc+Proc 1.0": [
+    0.9219018452456975,
+    0.9529582357882355
+   ],
+   "Proc+DDPM 1.0": [
+    0.9383075313002853,
+    0.9591464399526148
+   ],
+   "Proc+DDPM[A] 1.0": [
+    0.9365077248371975,
+    0.9604132213517287
+   ],
+   "Proc+DDPM[C] 1.0": [
+    0.9318383076906452,
+    0.9548032478416515
+   ]
+  }
+ },
+ "sizes": {
+  "N_EVAL": 256,
+  "N_BASE": 2000,
+  "SEEDS": [
+   0,
+   1,
+   2
+  ],
+  "SEG_STEPS": 3000,
+  "DDIM_STEPS": 50
+ }
+}

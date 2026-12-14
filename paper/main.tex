@@ -1,0 +1,486 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+
+\begin{document}
+
+\title{IndustryGuard Gen+: Controlled Industrial Defect Synthesis by Diffusion Inpainting,\\
+Quality Assessment and Utility for Defect Segmentation}
+
+\author{
+\IEEEauthorblockN{Achraf Abderrazik, Mohamed Aymane Badia, Ilias Berhil, Adil Bouhoum, Othmane Moumen}
+\IEEEauthorblockA{EMSI -- \'Ecole Marocaine des Sciences de l'Ing\'enieur\\
+Artificial Intelligence and Data Science, 2026--2027}
+}
+
+\maketitle
+
+% =====================================================================================
+\begin{abstract}
+Automated visual inspection needs annotated defects, which are rare on a controlled production
+line. We study whether a conditional denoising diffusion probabilistic model (DDPM), trained from
+scratch, can insert plausible defects \emph{only} inside a designated mask of a healthy industrial
+texture, and whether those synthetic defects help a segmenter find \emph{real} defects. On the
+\emph{leather} and \emph{tile} categories of MVTec AD, we train a 7-channel conditional U-Net under
+three losses with an identical budget: plain noise prediction (A), an explicit preservation term
+outside the mask (B), and an additional over-weighting of the defect pixels (C). We measure
+preservation, mask adherence, seam artefacts, diversity and memorisation on validation pairs, then
+train one lightweight segmenter under four conditions and evaluate it on the real MVTec test
+defects with paired bootstrap confidence intervals. Crucially, we include a \emph{Proc+Proc}
+control that adds the same number of procedural defects on the very same patches and masks as the
+DDPM condition, isolating what the diffusion model adds beyond its own training distribution.
+The explicit preservation loss (B) is the clear winner on quality: its off-mask MSE (0.0030) is
+2.7$\times$ lower than plain noise prediction (0.0081) and 6.6$\times$ lower than the defect-weighted
+loss (0.0196), with no sign of memorisation. On real defects, adding B's defects does not change
+leather segmentation (pixel AUROC 0.910 vs.\ 0.902 for Proc+Proc, n.s.), but it raises tile from
+0.938 to 0.949, a gain of $+0.011$ over both the procedural baseline and the Proc+Proc control
+whose 95\,\% test-image bootstrap intervals exclude zero at both mixing ratios; with three
+segmenter seeds, the run-to-run spread is of the same order as this gain.
+\end{abstract}
+
+\begin{IEEEkeywords}
+diffusion models, inpainting, synthetic data, anomaly detection, defect segmentation, MVTec AD
+\end{IEEEkeywords}
+
+% =====================================================================================
+\section{Introduction}
+
+Visual inspection of industrial surfaces (leather, tiles, wood, textiles) must detect and localise
+scratches, stains, cracks or contamination at production speed. Deep segmentation networks excel
+at this task when they are trained on pixel-annotated defects, but on a well-controlled line
+defects are \emph{rare}, \emph{diverse} and \emph{expensive} to collect and annotate. Supervised
+detectors therefore lack positive examples and generalise poorly to unseen defect types, while
+unsupervised methods localise anomalies without modelling their appearance.
+
+Defect synthesis offers a middle path. Procedural operators---cut-and-paste of patches, noise
+textures, colour shifts---give exact annotations at no cost, but their realism is limited.
+Generative models can produce defects that blend better with the texture, \emph{provided} their
+location can be controlled. Diffusion models~\cite{ho2020ddpm} are a natural candidate: conditioned
+on a healthy image and a mask, they can be trained as inpainting models~\cite{saharia2022palette}.
+
+This raises two questions that this work answers experimentally. \textbf{(Q1)} Can a conditional
+DDPM trained from scratch synthesise defects \emph{inside} a mask \emph{without altering} the
+healthy region, and which training loss achieves this best? \textbf{(Q2)} Do the generated defects
+improve the segmentation of \emph{real} defects? Q2 hides a subtlety: when the diffusion model is
+trained on procedural defects (no real defect is used for training), it learns the distribution
+of those procedural defects. Any gain over a procedural baseline could then come simply from
+\emph{more} synthetic data rather than from the diffusion model. We therefore compare against a
+control that adds exactly as many new procedural defects, on the same patches and masks.
+
+\textbf{Contributions.} (i) A traceable procedural generator (two mask families, three operators,
+three severities) that produces exact triplets (healthy, mask, defective). (ii) A controlled
+ablation of three DDPM inpainting losses (A, B, C) under an identical budget and an identical data
+stream. (iii) A multi-criterion quality protocol: preservation, mask adherence, seam artefacts,
+diversity (LPIPS~\cite{zhang2018lpips}) and memorisation. (iv) A utility study on the real MVTec AD
+test defects~\cite{bergmann2019mvtec} with a Proc+Proc control and paired bootstrap confidence
+intervals.
+
+% =====================================================================================
+\section{Related Work}
+
+\textbf{Denoising diffusion models.} Ho \emph{et al.}~\cite{ho2020ddpm} define a forward Markov chain
+that gradually adds Gaussian noise to an image, and train a U-Net~\cite{ronneberger2015unet} to
+predict the added noise; generation inverts the chain over $T{=}1000$ steps. The simplified
+objective $\lVert\varepsilon-\varepsilon_\theta(x_t,t)\rVert^2$ is equivalent to a reweighted
+variational bound and to denoising score matching. Nichol and Dhariwal~\cite{nichol2021improved}
+show that a \emph{cosine} noise schedule preserves information longer than the original linear
+one, which matters at low resolution (64$\times$64), and that attention at low resolutions improves
+sample quality. Song \emph{et al.}~\cite{song2021ddim} introduce DDIM, a non-Markovian process with
+the same training objective whose deterministic sampler ($\eta=0$) produces good samples in 50
+steps instead of 1000. We adopt the cosine schedule, $\varepsilon$-prediction and DDIM sampling.
+
+\textbf{Diffusion-based inpainting.} Two families exist. \emph{Training-free} methods reuse an
+unconditional model: RePaint~\cite{lugmayr2022repaint} replaces, at every reverse step, the known
+region by the original image noised to the same level, and adds resampling steps to harmonise the
+boundary. It needs no inpainting training but is slow and can produce seams. \emph{Conditional}
+methods train the model with the condition as input: Palette~\cite{saharia2022palette} concatenates
+the conditioning image with the noisy target along the channel axis and trains one model for
+inpainting, colourisation or uncropping, reaching state-of-the-art results. Our configuration A is
+this concatenation design applied to defect insertion; we also evaluate a RePaint-style
+recomposition at inference time.
+
+\textbf{Synthetic anomalies for inspection.} CutPaste~\cite{li2021cutpaste} cuts a rectangular
+patch from a normal image and pastes it elsewhere, and trains a classifier to recognise these
+irregularities; a Gaussian density on its features then detects real anomalies on MVTec AD.
+DRAEM~\cite{zavrtanik2021draem} generates anomalies by blending texture images (from an external
+dataset) inside Perlin-noise masks, and trains a reconstructive network jointly with a
+discriminative segmentation network on these exact masks, reaching strong localisation without
+any real defect. Both show that crude synthetic defects transfer to real ones; our procedural
+operators (transplant of another healthy region, blur, noise, colour shifts) follow this line, and
+our question is whether a generative model trained on them adds value.
+
+\textbf{Generative defect synthesis.} DFMGAN~\cite{duan2023dfmgan} pre-trains a StyleGAN on defect-free
+images and transfers it to a few real defects with a defect-aware residual branch that also outputs
+the mask. AnomalyDiffusion~\cite{hu2024anomalydiffusion} fine-tunes a latent diffusion model with a
+\emph{spatial anomaly embedding} (a learned token for the defect type plus a mask) and an adaptive
+attention re-weighting that forces the defect to appear inside the mask; generated pairs improve
+downstream detection on MVTec AD. Both methods rely on \emph{real} defect examples and large
+pre-trained models. We study the opposite, data-free setting imposed by our protocol: a small DDPM
+trained from scratch on procedural defects only, which makes the comparison with the procedural
+generator itself the central question.
+
+\textbf{Evaluation and memorisation.} MVTec AD~\cite{bergmann2019mvtec,bergmann2021mvtec} provides
+pixel-level ground truth for 15 categories and is evaluated with image- and pixel-level AUROC.
+Carlini \emph{et al.}~\cite{carlini2023extracting} show that diffusion models can reproduce training
+images; we therefore measure nearest-neighbour distances of generated samples to training samples.
+
+% =====================================================================================
+\section{Proposed Approach}
+
+\subsection{Overview}
+Fig.~\ref{fig:pipeline} summarises the pipeline. A procedural generator turns healthy training
+patches into triplets $(x, m, y)$ with $y=x$ outside $m$ (protocol P). A conditional DDPM learns to
+produce $y$ from $(x,m)$. Its samples are evaluated for quality on validation pairs, then used as
+additional training data for a segmenter evaluated on real defects.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=1.05cm, inner sep=3pt},
+  data/.style={box, fill=blue!6},
+  model/.style={box, fill=orange!12},
+  eval/.style={box, fill=green!8},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  node distance=0.55cm and 0.55cm]
+\node[data] (mv) {MVTec AD\\ leather, tile\\ healthy train};
+\node[data, right=of mv] (split) {split by image\\ train 80\,\% / val 20\,\%\\ 256\,px $\rightarrow$ 64\,px patches};
+\node[data, right=of split] (proc) {procedural generator\\ masks: lines, blobs\\ scratch, stain, alteration};
+\node[model, right=of proc] (ddpm) {conditional DDPM\\ U-Net, 7-ch input\\ losses A / B / C};
+\node[eval, right=of ddpm] (qual) {quality on val pairs\\ preservation, seams,\\ diversity, memorisation};
+\node[model, below=1.0cm of ddpm] (seg) {segmenter (U-Net)\\ Proc / +Aug / +Proc / +DDPM\\ 3 seeds, same budget};
+\node[eval, right=of seg] (test) {real MVTec test defects\\ pixel \& image AUROC, IoU\\ paired bootstrap CI};
+\node[data, left=of seg] (extra) {shared extra pairs $(x_i, m_i)$\\ filled by procedural\\ or by the DDPM};
+\draw[arr] (mv) -- (split); \draw[arr] (split) -- (proc); \draw[arr] (proc) -- node[above,font=\scriptsize]{$(x,m,y)$} (ddpm);
+\draw[arr] (ddpm) -- (qual); \draw[arr] (ddpm) -- (extra); \draw[arr] (proc) |- (extra);
+\draw[arr] (extra) -- (seg); \draw[arr] (seg) -- (test);
+\draw[arr, dashed, red!70!black] (qual) |- node[pos=0.25, right, font=\scriptsize]{selected config} (seg);
+\end{tikzpicture}
+\caption{IndustryGuard Gen+ pipeline. The real MVTec test defects are used only by the final evaluation
+(right): never for training, tuning, thresholds or model selection.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Protocol P: procedural masks and defects}
+Two mask families are imposed. \emph{Thin lines} are cubic B\'ezier curves of length 35--90\,\% of
+the patch side, drawn 1--3\,px thick. \emph{Blobs} are polygons with 7--12 vertices whose radii are
+jittered by $\pm45$\,\%, smoothed by a Gaussian ($\sigma=2$) and re-thresholded. Inside the mask, a
+soft profile $p$ (the mask blurred and multiplied by itself, normalised to 1) modulates one of three
+operators: \emph{scratch} ($y = x \pm a\,p$, lines), \emph{stain} (a shift of the patch's own mean
+colour towards a darker, lighter or tinted target, which preserves the grain; blobs), and \emph{local
+alteration} (blur, additive noise, or transplant of another healthy region of the same category
+with a brightness offset; both families). The amplitude $a\in\{0.15, 0.30, 0.50\}$ encodes three
+severities. The final step enforces $y=x$ outside $m$ exactly. Every sample is reproducible from its
+seed and metadata. Parameter ranges were fixed a priori and never tuned on real defects.
+Fig.~\ref{fig:protocol} shows examples; note that the lowest severities of \emph{alteration} are
+barely visible, a property that matters in Sec.~\ref{sec:discussion}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig_protocol.pdf}
+\caption{Protocol P triplets on validation patches: healthy patch $x$, mask $m$, procedural defect
+$y$ (operator and severity s1--s3 above each $y$). Outside $m$, $y=x$ exactly.}
+\label{fig:protocol}
+\end{figure*}
+
+\subsection{Conditional DDPM}
+The forward process is $y_t=\sqrt{\bar\alpha_t}\,y+\sqrt{1-\bar\alpha_t}\,\varepsilon$ with
+$\varepsilon\sim\mathcal N(0,I)$, $T=1000$ and the cosine schedule~\cite{nichol2021improved}. The
+denoiser $\varepsilon_\theta([y_t,x,m],t)$ is a U-Net (Fig.~\ref{fig:unet}) whose input is the
+channel-wise concatenation of the noisy target, the healthy condition and the mask (7 channels).
+It has four resolutions (64, 32, 16, 8) with widths 64, 128, 128, 256, two residual blocks per
+resolution (GroupNorm, SiLU, $3{\times}3$ convolutions, the timestep embedding added between the
+two convolutions), multi-head self-attention at $16{\times}16$ and $8{\times}8$, and skip
+connections between encoder and decoder. The timestep is encoded sinusoidally and passed through a
+two-layer MLP. The last convolution is zero-initialised. The model has 18.5\,M parameters. One
+model serves both categories: the healthy condition $x$ identifies the texture.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw, rounded corners=1.5pt, font=\scriptsize, align=center, inner sep=2pt},
+  arr/.style={-{Latex[length=1.6mm]}, semithick}]
+\node[blk, fill=blue!6] (in) {$[y_t,\,x,\,m]$\\ $7{\times}64{\times}64$};
+\node[blk, below=0.25cm of in] (e1) {ResBlock$\times$2\\ 64 @ 64$^2$};
+\node[blk, below=0.25cm of e1] (e2) {ResBlock$\times$2\\ 128 @ 32$^2$};
+\node[blk, below=0.25cm of e2] (e3) {Res+Attn$\times$2\\ 128 @ 16$^2$};
+\node[blk, below=0.25cm of e3] (e4) {Res+Attn$\times$2\\ 256 @ 8$^2$};
+\node[blk, right=0.6cm of e4, fill=orange!12] (mid) {Res--Attn--Res\\ 256 @ 8$^2$};
+\node[blk, right=0.6cm of mid] (d4) {Res+Attn$\times$3\\ 256 @ 8$^2$};
+\node[blk, above=0.25cm of d4] (d3) {Res+Attn$\times$3\\ 128 @ 16$^2$};
+\node[blk, above=0.25cm of d3] (d2) {ResBlock$\times$3\\ 128 @ 32$^2$};
+\node[blk, above=0.25cm of d2] (d1) {ResBlock$\times$3\\ 64 @ 64$^2$};
+\node[blk, above=0.25cm of d1, fill=green!8] (out) {$\varepsilon_\theta$\\ $3{\times}64{\times}64$};
+\node[blk, fill=yellow!15] (t) at ($(e2)!0.5!(d2)$) {$t$ $\rightarrow$ sin.\\ emb. $\rightarrow$ MLP};
+\draw[arr] (in) -- (e1); \draw[arr] (e1) -- node[right,font=\tiny]{$\downarrow$2} (e2);
+\draw[arr] (e2) -- node[right,font=\tiny]{$\downarrow$2} (e3); \draw[arr] (e3) -- node[right,font=\tiny]{$\downarrow$2} (e4);
+\draw[arr] (e4) -- (mid); \draw[arr] (mid) -- (d4);
+\draw[arr] (d4) -- node[left,font=\tiny]{$\uparrow$2} (d3); \draw[arr] (d3) -- node[left,font=\tiny]{$\uparrow$2} (d2);
+\draw[arr] (d2) -- node[left,font=\tiny]{$\uparrow$2} (d1); \draw[arr] (d1) -- (out);
+\foreach \a/\b in {e1/d1, e2/d2, e3/d3, e4/d4} \draw[arr, dashed, gray] (\a.east) -- (\b.west);
+\draw[arr, yellow!50!black] (t) -- (mid);
+\end{tikzpicture}
+\caption{Conditional U-Net denoiser. Dashed: skip connections (concatenation). The timestep
+embedding is added inside every residual block.}
+\label{fig:unet}
+\end{figure}
+
+\subsection{Three training losses (A, B, C)}\label{sec:losses}
+With $\hat y_0=(y_t-\sqrt{1-\bar\alpha_t}\,\varepsilon_\theta)/\sqrt{\bar\alpha_t}$:
+\begin{align}
+\mathcal L_A &= \mathbb E\,\lVert\varepsilon-\varepsilon_\theta\rVert^2, \\
+\mathcal L_B &= \mathcal L_A + \lambda_p\,\mathbb E\big[w_t\,\lVert(1-m)\odot(\hat y_0-x)\rVert^2\big], \\
+\mathcal L_C &= \mathbb E\,\lVert(1+\lambda_m m)\odot(\varepsilon-\varepsilon_\theta)\rVert^2
+ + \lambda_p\,\mathbb E\big[w_t\,\lVert(1-m)\odot(\hat y_0-x)\rVert^2\big],
+\end{align}
+with $w_t=\bar\alpha_t$, $\lambda_p=1$ and $\lambda_m=2$, fixed a priori. Since $y=x$ outside the
+mask, $\hat y_0-x=-\sqrt{(1-\bar\alpha_t)/\bar\alpha_t}\,(\varepsilon_\theta-\varepsilon)$ there, so
+the preservation term equals $\lambda_p(1-\bar\alpha_t)\lVert(1-m)\odot(\varepsilon-\varepsilon_\theta)\rVert^2$:
+an extra weight on the noise error \emph{outside} the mask, largest at the noisiest steps. The weight
+$w_t=\bar\alpha_t$ is what keeps it bounded when $\bar\alpha_t\to0$. In C, the defect pixels---a
+minority, 2\,\% of a patch for lines and 7\,\% for blobs---receive a $(1+\lambda_m)^2=9\times$ weight.
+
+\subsection{Sampling}
+Sampling uses an exponential moving average (EMA) of the weights, with decay
+$\min(0.999,\,(1+k)/(10+k))$ at step $k$. The warm-up matters at our budget: with a constant 0.999, a
+2,000-step pilot still carried $0.999^{2000}\approx13.5\,\%$ of the random initialisation and its
+samples were pure noise, while the raw weights of the same run already drew defects.
+Generation starts from pure noise conditioned on $(x,m)$ and uses deterministic DDIM~\cite{song2021ddim}
+with 50 steps; the predicted $\hat y_0$ is clipped to $[-1,1]$ at each step. All quality metrics use
+this \emph{raw} output. As a variant (E3), we evaluate a RePaint-style recomposition~\cite{lugmayr2022repaint}
+that replaces the region outside $m$ by $x$ noised to the current level after each step.
+
+\subsection{Segmenter and utility conditions}
+The segmenter is a compact U-Net (3 resolutions, widths 32--64--128, one residual block per level,
+2.03\,M parameters) trained from scratch with BCE + Dice, one model per category. Its four
+training conditions share a base set \textbf{Proc} of $N=2000$ healthy patches and $N$ procedural
+defects. For a ratio $r\in\{0.5,1\}$, we add $rN$ examples: \textbf{Proc+Aug}, augmented copies
+(flips, rotations, brightness, contrast, noise) of Proc defects; \textbf{Proc+Proc}, new procedural
+defects on a shared set of extra pairs $(x_i,m_i)$; \textbf{Proc+DDPM}, DDPM defects on the
+\emph{same} $(x_i,m_i)$, pasted back outside $m$ so that the label is exactly $m$. Proc+Proc and
+Proc+DDPM therefore differ only by who fills the mask.
+
+% =====================================================================================
+\section{Experimentation}
+
+\subsection{Dataset and preprocessing}
+MVTec AD~\cite{bergmann2021mvtec} contains 5,354 high-resolution images of 15 categories; the train
+folder contains only defect-free images and the test folder contains healthy and defective images
+with pixel masks. We use two colour textures (Table~\ref{tab:data}). Images are resized to
+$256\times256$ (area interpolation). The healthy train folder is split by image into train (80\,\%)
+and validation (20\,\%) with seed 0, before any synthesis; the file lists are frozen in the
+repository. The DDPM is trained on random $64\times64$ crops of train images (with flips and
+$90^\circ$ rotations), generated on the fly together with their procedural defect. The test folder
+is used only for the final evaluation, on full $256\times256$ images. Source images are not
+redistributed (CC BY-NC-SA 4.0).
+
+\begin{table}[t]
+\centering
+\caption{Data used (MVTec AD, after our split).}
+\label{tab:data}
+\footnotesize
+\begin{tabular}{lccccl}
+\toprule
+ & train & val & test & test & real defect types \\
+ & healthy & healthy & healthy & defective & (test) \\
+\midrule
+leather & 196 & 49 & 32 & 92 & color, cut, fold, glue, poke \\
+tile    & 184 & 46 & 33 & 84 & crack, glue strip, gray stroke, oil, rough \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Environment and hyperparameters}
+All experiments ran on Kaggle with NVIDIA Tesla T4 GPUs (16\,GB), PyTorch 2.11 (CUDA 13.0), Python
+3.13, mixed precision (fp16). One T4 trains one configuration: A and B ran in parallel on the two GPUs of one session and C on a second session, at 0.45--0.49\,s per step, all 18,000 steps completed within the time cap. Table~\ref{tab:hparams} lists the hyperparameters. A, B and C share
+everything but the loss: architecture, steps, batch, learning rate, seed, and the exact stream of
+training triplets (the data loader is deterministic per index).
+
+\begin{table}[t]
+\centering
+\caption{Hyperparameters.}
+\label{tab:hparams}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+ & DDPM (A, B, C) & Segmenter \\
+\midrule
+input & $64\times64$, 7 channels & $64\times64$ / $256\times256$ \\
+optimiser & AdamW, lr $2\cdot10^{-4}$ & AdamW, one-cycle, $10^{-3}$ \\
+warm-up & 500 steps & 10\,\% \\
+batch & 64 & 64 \\
+steps & 18,000 (identical) & 3,000 (identical) \\
+other & EMA 0.999 (warm-up), grad.\ clip 1, $T{=}1000$ & BCE + Dice, 3 seeds \\
+sampling & DDIM, 50 steps, $\eta=0$ & -- \\
+train time & 135--146 min per config & 361--377\,s per run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics}
+\emph{Quality} (validation pairs, 256 lines + 256 blobs): off-mask MSE, PSNR and SSIM~\cite{wang2004ssim}
+(preservation); MSE in a 3-px ring outside the mask (seams); share of change energy inside $m$
+(adherence); mean $|{\rm gen}-x|$ inside $m$ (is a defect drawn?); mean pairwise LPIPS between four
+samples of the same $(x,m)$ (diversity); and the median nearest-neighbour distance to 4,000
+training triplets relative to that of real procedural samples (memorisation). \emph{Selection
+rule}, fixed before any result: among the configurations whose mean in-mask change is at least half
+that of the procedural defects (i.e.\ that draw a visible defect), the one with the lowest mean
+off-mask MSE is used for the utility study. \emph{Utility}:
+pixel-level AUROC (primary, fixed a priori), image-level AUROC (score: mean of the 100 highest pixel
+probabilities) and IoU at the threshold maximising IoU on a procedural validation set. 95\,\%
+confidence intervals come from 1,000 bootstrap resamples of the test images; the same resamples are
+used for every condition, so differences are paired. These intervals capture the sampling of test
+images for the seed-averaged model; they do not include the variance between segmenter training
+seeds, which we report separately as $\pm$ std over three seeds.
+
+% =====================================================================================
+\section{Results}
+
+\subsection{Generative quality: A vs.\ B vs.\ C}
+\input{tables/quality}
+Table~\ref{tab:quality} and Fig.~\ref{fig:samples} compare the three losses on 512 validation pairs
+never seen in training. All three configurations draw a defect: their mean in-mask change
+(0.22--0.24) is \emph{larger} than that of the procedural defects they were trained on (0.134), so
+the visibility condition of the selection rule is met by all of them. They differ sharply in how well
+they leave the rest of the patch alone. B has the lowest off-mask error (MSE 0.0030, PSNR 33.0\,dB,
+SSIM 0.924), the smallest seam error, and the highest adherence (59\,\% of the change energy inside
+$m$); A follows (0.0081, 27.9\,dB, 45\,\%), and C is the worst (0.0196, 22.8\,dB, 27\,\%). The
+a-priori rule therefore selects \textbf{B}. Visually (Fig.~\ref{fig:samples}), the off-mask errors of A
+and C are not local noise but \emph{global} drifts---the whole patch turns greyer, darker or grainier
+(columns 3 and 6)---while B keeps the texture and its colour.
+
+Diversity follows the reverse order: C has the highest LPIPS between samples of the same $(x,m)$
+(0.174 / 0.226 for lines / blobs), then A, then B (0.120 / 0.181), all above the procedural generator
+(0.091 / 0.134). Part of the diversity of A and C is the background drift itself, so it is not all
+diversity \emph{of the defect}. No configuration copies its training data: the nearest-neighbour
+distance to 4,000 training triplets is 3\,\% \emph{larger} than that of fresh procedural samples
+(ratio 1.03 for all three), and near-duplicates are 0.2\,\% for A and 0 for B and C. Finally,
+recomposition (C + recomp.) restores exact preservation by construction, at the cost of a weaker
+in-mask change (0.145): the defect is partly overwritten by the re-injected background at every
+step.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_samples.pdf}
+\caption{Validation pairs never seen in training. Rows: healthy patch, mask, procedural defect, raw
+DDPM output of A, B and C (same noise), and $|C-x|$. B draws the defect inside $m$ and keeps the
+texture; A and C often shift the colour or add grain to the whole patch (columns 3, 4, 6). The DDPM
+fills are stronger and more uniform than many procedural defects (columns 2, 6, 8).}
+\label{fig:samples}
+\end{figure*}
+
+\subsection{Utility on real defects}
+\input{tables/utility}
+\input{tables/deltas}
+Table~\ref{tab:utility} reports the segmentation of the real MVTec test defects, and
+Table~\ref{tab:deltas} the paired differences. The two categories behave differently.
+
+\textbf{Leather.} All conditions lie between 0.888 and 0.910 pixel AUROC, and no difference is
+significant. Every addition moves the mean upwards (Proc+Aug and Proc+DDPM at $r{=}1$ by about
+$+0.02$), but the bootstrap intervals of the differences include zero, and the spread between seeds
+(std 0.010--0.022) is as large as the differences themselves.
+
+\textbf{Tile.} Proc+DDPM reaches 0.949 at both ratios, against 0.938 for Proc. The gain is
+$+0.0105$ [$+0.007$, $+0.014$] over Proc and $+0.0116$ [$+0.007$, $+0.017$] over the Proc+Proc
+control at $r{=}0.5$, and almost identical at $r{=}1$; all four intervals exclude zero. The control
+shows that the gain is not a matter of quantity: adding the same number of procedural defects on the
+very same patches and masks changes nothing ($-0.001$, n.s.), and neither does augmentation ($+0.004$,
+n.s.). The non-selected configurations confirm the trend at $r{=}1$: A reaches 0.949 like B, and C
+0.944. Two caveats bound this result. The intervals are over test images and do not include the
+variance between segmenter seeds; at the seed level, the tile std reaches 0.011, and one
+Proc+Proc seed (0.953) exceeds two of the three Proc+DDPM seeds. With three seeds, the gain is
+consistent in sign and size across both ratios and both baselines, but it is small.
+
+\textbf{Per defect type} (notebook, Sec.~7), the tile gain comes from \emph{crack} (0.917 $\to$
+0.925 with Proc+DDPM, 0.914 with Proc+Proc), \emph{oil} (0.931 $\to$ 0.953; 0.951 with Proc+Proc)
+and \emph{rough} (0.892 $\to$ 0.898; 0.859 with Proc+Proc), while \emph{gray stroke} drops slightly
+(0.963 $\to$ 0.951). On leather, \emph{color} and \emph{glue} are near-solved by every condition
+($\geq0.95$), and the hard types are \emph{cut}, \emph{fold} and \emph{poke} (0.85--0.89).
+Augmentation hurts \emph{cut} (0.872 $\to$ 0.788), the only large per-type drop we observe.
+
+\textbf{Image AUROC and IoU} are much less stable than pixel AUROC (image AUROC std up to 0.21 over
+seeds, leather Proc near chance at 0.52). Fig.~\ref{fig:segqual} shows why: every condition produces
+confident false positives along the image borders, and the image score (mean of the 100 highest
+probabilities) is dominated by them. IoU is low on leather (0.10--0.17), whose small defects suffer
+most from a threshold chosen on procedural validation data, and 0.58--0.63 on tile.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_seg_qualitative.pdf}
+\caption{Real MVTec test defects (full $256\times256$ images) and the probability maps of the
+segmenter trained under Proc, Proc+Proc and Proc+DDPM ($r{=}1$, seed 0); last column: absolute
+difference between the DDPM and Proc+Proc maps. All three localise the real defects, including a type
+no operator of protocol P imitates (fold), and all three produce false positives at the image
+borders.}
+\label{fig:segqual}
+\end{figure*}
+
+% =====================================================================================
+\section{Discussion}\label{sec:discussion}
+
+\textbf{Why B preserves the background.} Sec.~\ref{sec:losses} shows that, outside the mask, B's
+extra term equals $\lambda_p(1-\bar\alpha_t)$ times the noise error. It is therefore largest at the
+noisiest steps, which are exactly the steps where a diffusion sampler decides the low-frequency
+content of the image---global brightness and colour. Plain $\varepsilon$-prediction (A) gives these
+steps little weight in image space, which matches the failure we observe: A's off-mask errors are
+global colour and grain drifts, not local artefacts. C makes this worse. It multiplies the noise
+error on the 2--7\,\% of defect pixels by 9, so the background takes a smaller share of a loss whose
+total budget is unchanged. Its preservation term is the same as B's, but it now competes against a
+much larger in-mask term. The model spends its capacity on the defect and lets the background drift:
+C has the highest diversity, but the lowest adherence and the worst preservation. For controlled
+insertion, an explicit image-space constraint on what must \emph{not} change is more effective than
+re-weighting what must.
+
+\textbf{What the DDPM adds beyond its teacher.} Because the DDPM was trained only on procedural
+defects, our working hypothesis was that it would at best match the Proc+Proc control, and on
+leather it does. On tile it beats the control, at the same quantity, on the same patches and masks.
+One property can explain this without invoking realism: the DDPM's defects are consistently
+\emph{stronger} than the procedural ones (in-mask change 0.22 vs.\ 0.134). Protocol P contains
+low-severity alterations that are barely visible (Fig.~\ref{fig:protocol}), and a segmenter trained
+on them learns to call unchanged texture a defect. The DDPM regresses towards a clear fill inside the
+mask, so it may act as a \emph{label-noise filter} on its own training distribution. This hypothesis
+is consistent with the per-type gains on low-contrast real defects (crack, rough), but we have not
+tested it directly; doing so would require filtering the procedural defects by visibility and
+re-running the control. Realism, the original motivation, is not supported by our samples: the
+fills are mostly uniform bright or dark shapes, not textured scratches or stains.
+
+\textbf{Why leather does not move.} Leather has the larger seed variance and the wider intervals.
+Its hard real defects (cut, fold, poke) are 3-D deformations of the surface, which no operator of
+protocol P imitates and which a 64-px DDPM trained on protocol P cannot invent. The best leather
+result comes from augmentation and the DDPM at $r{=}1$ (about $+0.02$, n.s.), a hint that more seeds
+could resolve, not a finding.
+
+\textbf{Limitations.} (i) Each DDPM configuration was trained once (one seed); the A/B/C ranking is
+large relative to plausible seed effects (a factor of 2.7--6.6 in off-mask MSE), but it is not
+measured. (ii) $\lambda_p=1$ and $\lambda_m=2$ were fixed a priori, so C may be unfairly penalised by
+its weight. (iii) Patches are $64\times64$; the segmenter is tested on full $256\times256$ images,
+and the border false positives show the cost of that gap. (iv) Only two categories, both textures.
+(v) The DDPM learns the procedural distribution and nothing else; no real defect was used, by design.
+(vi) Three segmenter seeds, and intervals that cover test-image sampling but not training variance:
+the tile gain is significant for the former and of the same order as the latter.
+
+\section{Conclusion}
+We trained a 7-channel conditional DDPM from scratch to insert defects inside a mask of an
+industrial texture, and compared three losses under an identical budget. An explicit preservation
+term outside the mask (B) is decisively better than plain noise prediction or defect re-weighting:
+2.7--6.6$\times$ lower off-mask error, no global drift, and no memorisation. Used as extra training
+data for a segmenter evaluated on the real MVTec AD defects, B's defects bring no measurable change
+on leather and a small gain on tile ($+0.011$ pixel AUROC) over both the procedural baseline and a
+Proc+Proc control of the same size on the same patches. This gain is significant under a paired
+test-image bootstrap, but of the same order as the spread between seeds. The control is the part we
+would keep in any future study: without it, the tile result would read as a benefit of more data,
+which it is not. The next steps are more segmenter seeds, a visibility-filtered procedural control
+to test the label-noise explanation, larger patches, and object categories beyond
+textures.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

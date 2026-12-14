@@ -1,0 +1,8 @@
+.secrets/
+.venv/
+__pycache__/
+*.pyc
+runs/
+outputs/
+*.pt
+kernels/

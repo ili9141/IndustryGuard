@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Generative quality on 256 line + 256 blob validation pairs (mean over both families; raw DDPM
+output, DDIM 50 steps). Off-mask: lower MSE / higher PSNR, SSIM is better. Adherence: share of the change
+energy inside $m$. In-mask change: mean $|y-x|$ inside $m$. LPIPS diversity: lines / blobs, 4 samples per
+$(x,m)$. NN ratio: nearest-neighbour distance to the training pool relative to procedural samples
+($<1$ would indicate copying). In bold: the configuration selected by the a-priori rule.}
+\label{tab:quality}
+\footnotesize
+\begin{tabular}{lcccccccc}
+\toprule
+ & off-mask MSE & PSNR (dB) & SSIM & seam MSE & adherence & in-mask change & LPIPS div. & NN ratio \\
+\midrule
+procedural & 0.0000 & $\infty$ & 0.986 & 0.0000 & 1.00 & 0.134 & 0.091 / 0.134 & -- \\
+A & 0.0081 & 27.9 & 0.885 & 0.0096 & 0.45 & 0.243 & 0.140 / 0.199 & 1.03 \\
+\textbf{B} & 0.0030 & 33.0 & 0.924 & 0.0035 & 0.59 & 0.221 & 0.120 / 0.181 & 1.03 \\
+C & 0.0196 & 22.8 & 0.848 & 0.0209 & 0.27 & 0.222 & 0.174 / 0.226 & 1.03 \\
+C + recomp. & 0.0000 & $\infty$ & 0.985 & 0.0000 & 1.00 & 0.145 & -- / -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}

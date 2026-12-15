@@ -1,92 +1,136 @@
 # IndustryGuard Gen+
 
-Conditional DDPM inpainting for synthetic industrial defects, trained from scratch on
-MVTec AD (*leather*, *tile*). Given a healthy patch `x` and a mask `m`, the model draws a
-defect inside `m` and leaves the rest of the patch unchanged. We compare three training
-losses (A, B, C), measure the quality of the generated defects, and test whether they help
-a segmenter find **real** defects better than procedural ones.
+Projet du module **IA générative visuelle** (EMSI, 2026-2027), fiche 03.
 
-**Start with [`IndustryGuardGenPlus.ipynb`](IndustryGuardGenPlus.ipynb).** It is the
-executed notebook, and every number and figure in the article comes from its outputs.
+The idea: train a diffusion model (DDPM) from scratch that adds a defect to a healthy
+industrial texture, **only inside a mask we choose**, without touching the rest of the image.
+Then check two things:
 
-## The three configurations
+1. are the generated defects good? (background kept, defect really inside the mask, diversity, no copying)
+2. do they help a segmentation model find **real** defects on MVTec AD?
 
-All three share the architecture, data stream, steps, batch, learning rate and seed. Only
-the loss changes.
+We worked on two categories of MVTec AD: **leather** and **tile**, with 64x64 patches.
 
-| Config | Loss |
-|---|---|
-| A | ‖ε − ε̂‖² (standard DDPM) |
-| B | A + λp · E[ᾱ_t ‖(1 − m) ⊙ (ŷ₀ − x)‖²] (preserve the background) |
-| C | ‖(1 + λm·m) ⊙ (ε − ε̂)‖² + the B term (weight the defect pixels) |
+👉 The main file is **`IndustryGuardGenPlus.ipynb`**. It is already executed, so all the
+outputs (tables, figures) are visible. The numbers in the article come from it.
 
-λp = 1 and λm = 2 were fixed before training.
+## What we compared
 
-## Repository
+Same model, same data, same number of steps for the three versions. Only the loss changes:
 
-| Path | Content |
-|---|---|
-| `IndustryGuardGenPlus.ipynb` | the deliverable: data, protocol P, model, samples, quality, utility, export |
-| `igg/` | the package the notebook and the training jobs import |
-| `igg/procedural.py` | protocol P: masks (lines, blobs), operators (scratch, stain, alteration) |
-| `igg/unet.py` | the DDPM U-Net (18.5 M params) and the segmenter U-Net |
-| `igg/diffusion.py` | cosine schedule, the A/B/C losses, DDIM sampler, EMA |
-| `igg/train_ddpm.py` | training script (resumable, time-capped) |
-| `igg/quality.py`, `igg/segment.py`, `igg/conditions.py` | evaluation |
-| `splits/split.json` | frozen train/val split of the healthy images (by image, 80/20, seed 0) |
-| `generated/` | generated defect patches (`.npz` + contact sheets) and their metadata |
-| `results/results.json` | every metric reported in the article |
-| `figures/` | the figures used in the article |
-| `tools/kaggle_job.py` | runs the training and the notebook on Kaggle GPUs |
-| `tools/make_notebook.py` | builds the notebook from source |
-| `paper/` | the article (LaTeX, IEEE conference template) |
+- **A**: the normal DDPM loss, ‖ε − ε̂‖²
+- **B**: A + a term that punishes any change outside the mask (λp = 1)
+- **C**: like B, but the defect pixels count more in the loss (λm = 2)
 
-## Reproducing
+We fixed λp and λm before training (we did not have the GPU time to tune them).
 
-Everything ran on Kaggle (Tesla T4, PyTorch 2.11, Python 3.13) with the
-[`ipythonx/mvtec-ad`](https://www.kaggle.com/datasets/ipythonx/mvtec-ad) dataset.
+## Results (short version)
+
+- **B is the best for quality.** The error outside the mask is 0.0030, against 0.0081 for A and
+  0.0196 for C. A and C tend to change the colour of the whole patch, B doesn't.
+- None of the models copies its training data (nearest-neighbour check).
+- **Segmentation of real defects** (pixel AUROC, mean of 3 seeds, extra data ratio 1):
+
+  | | Proc only | + more Proc | + DDPM (B) |
+  |---|---|---|---|
+  | leather | 0.888 | 0.902 | 0.910 |
+  | tile | 0.938 | 0.938 | 0.949 |
+
+  On tile, the DDPM defects give about +0.011, and the bootstrap interval excludes 0. On
+  leather the differences are not significant. The gain on tile is small, about the same size
+  as the variation between seeds, so we don't want to oversell it. The details are in the
+  article (Discussion).
+
+The full tables are in the notebook (sections 6 and 7) and in `results/results.json`.
+
+## Repo structure
+
+```
+IndustryGuardGenPlus.ipynb   executed notebook (the deliverable)
+igg/                         our code, imported by the notebook
+  data.py, pairs.py            loading MVTec, patches
+  procedural.py                procedural masks (lines, blobs) and defects (scratch, stain, alteration)
+  unet.py                      DDPM U-Net (18.5M params) + small segmentation U-Net (2.0M)
+  diffusion.py                 cosine schedule, losses A/B/C, DDIM sampling, EMA
+  train_ddpm.py                training script
+  quality.py                   quality metrics
+  segment.py, conditions.py, utility.py   segmentation experiment
+splits/split.json            our train/val split (fixed, so everyone uses the same images)
+generated/                   generated defects (.npz) + preview images
+results/                     all metrics as json
+figures/                     figures used in the article
+paper/                       the article (LaTeX, IEEE template)
+tools/                       scripts to run things on Kaggle and build the notebook/tables
+```
+
+## How to run it
+
+We didn't have a good enough GPU locally, so everything ran on **Kaggle** (2x Tesla T4,
+PyTorch 2.11) with the dataset [`ipythonx/mvtec-ad`](https://www.kaggle.com/datasets/ipythonx/mvtec-ad).
+
+**1. Train the three models** (about 2h30 each; A and B together on the two GPUs of one session, C on another):
 
 ```bash
-# train A and B on the two GPUs of one session, C on another (≈ 2.5 h each)
 COMMON="--steps 18000 --time-cap-min 175 --ckpt-every-min 15 --log-every 100 --sample-every 3000 --workers 2"
 python tools/kaggle_job.py push 1 ig-ab \
   --job "A:0:-m igg.train_ddpm --config A --out ../out/A $COMMON" \
   --job "B:1:-m igg.train_ddpm --config B --out ../out/B $COMMON"
 python tools/kaggle_job.py push 1 ig-cfg-c --job "C:0:-m igg.train_ddpm --config C --out ../out/C $COMMON"
+```
 
-# run the notebook on GPU with the three checkpoints mounted. GPU -1 leaves both T4s
-# visible: section 7 trains leather and tile in parallel, one worker per GPU (≈ 4 h in total)
+**2. Run the notebook** with the checkpoints mounted (about 3h30; the segmentation part
+uses both GPUs, one for leather and one for tile):
+
+```bash
 python tools/kaggle_job.py push 1 ig-final --setup "pip install -q lpips" \
   --kernel-source <user>/ig-ab --kernel-source <user>/ig-cfg-c \
   --job "NB:-1:-m jupyter nbconvert --to notebook --execute IndustryGuardGenPlus.ipynb --output-dir /kaggle/working --ExecutePreprocessor.timeout=-1"
 ```
 
-Kaggle cannot mount another account's private output. If the runs live on different
-accounts, re-publish a checkpoint with `python -m igg.share ema_C.pt ../out/C` in a public
-CPU kernel (`--cpu --public`) and mount that kernel instead.
+**3. Build the article tables** from the downloaded outputs (so we don't copy numbers by hand):
 
-The article's result tables are generated from the executed notebook, not typed by hand:
-`python tools/make_tables.py <downloaded run folder>` writes `paper/tables/*.tex`.
+```bash
+python tools/make_tables.py <downloaded folder>
+```
 
-The notebook also runs end to end on a CPU in a few minutes with `IGG_DRY=1`. That mode
-uses tiny sizes and is only a smoke test.
+Locally, set `IGG_DATA` (MVTec folder) and `IGG_ARTEFACTS` (folder with `ema_A.pt`,
+`ema_B.pt`, `ema_C.pt`). With `IGG_DRY=1` the notebook runs on CPU in a few minutes with tiny
+sizes. That's only useful to check that nothing crashes, the results mean nothing.
 
-To run it locally, point `IGG_DATA` at an MVTec AD folder and `IGG_ARTEFACTS` at a folder
-holding `ema_A.pt`, `ema_B.pt` and `ema_C.pt`.
+## Problems we ran into
+
+Writing these down because each one cost us time:
+
+- **Our first samples were pure noise**, even though training looked fine. The EMA (decay 0.999)
+  still contained a lot of the random initialisation after 2,000 steps. We fixed it with an
+  EMA warm-up.
+- **The segmenter sometimes ended with NaN weights** (fp16 without a GradScaler), and results
+  jumped from 0.54 to 0.95 between seeds. Adding a GradScaler + gradient clipping fixed it.
+- **Our first confidence intervals did not contain the mean.** The AUROC was computed from
+  histograms with linear bins, and almost all the pixels fell into the first bin. We switched to
+  bins on the logit scale and checked against an exact AUROC.
+- Kaggle can't mount another account's private outputs, so we had to re-publish the
+  checkpoints in a public kernel (`igg/share.py`).
+
+## Limits / what we would do next
+
+- Each DDPM was trained only once (one seed). There was no time for more.
+- Only 64x64 patches and two categories (both textures).
+- The DDPM only learns from our procedural defects, so it can't invent defects that don't look like them.
+- 3 seeds for the segmenter is not much. With more we could say if the tile gain is real.
+- The segmenter makes false positives on the image borders, which makes the image-level AUROC unreliable.
 
 ## Team
 
-EMSI, Artificial Intelligence and Data Science, 2026–2027.
-
-| Member | Part | Main files |
-|---|---|---|
-| Ilias Berhil | Conditional DDPM: architecture, losses A/B/C, EMA, DDIM sampling, training | `igg/unet.py`, `igg/diffusion.py`, `igg/train_ddpm.py` |
-| Mohamed Aymane Badia | Segmentation utility study: segmenter, conditions, Proc+Proc control, bootstrap CIs | `igg/segment.py`, `igg/conditions.py`, `igg/utility.py` |
-| Adil Bouhoum | Generative quality evaluation, selection rule, GPU runs on Kaggle | `igg/quality.py`, `tools/kaggle_job.py` |
-| Achraf Abderrazik | Related work, introduction and discussion, notebook and repository integration | `tools/make_notebook.py`, `tools/make_tables.py`, `paper/` |
-| Othmane Moumen | Dataset, train/val split, procedural defect generator (protocol P) | `igg/data.py`, `igg/procedural.py`, `igg/pairs.py`, `splits/` |
+| | Part |
+|---|---|
+| Ilias Ait Barrehil | DDPM model: architecture, losses A/B/C, EMA, sampling, training |
+| Mohamed Aymane Badia | Segmentation experiment: segmenter, conditions, Proc+Proc control, bootstrap |
+| Adil Bouhoum | Quality evaluation, choice of the configuration, Kaggle runs |
+| Achraf Abderrazik | Related work, intro and discussion of the article, notebook + repo |
+| Othmane Moumen | Dataset, train/val split, procedural defect generator |
 
 ## Licence
 
-MVTec AD is CC BY-NC-SA 4.0: the source images are not redistributed here. The generated patches in `generated/` are derived from them and carry
-the same licence.
+MVTec AD is under CC BY-NC-SA 4.0, so we don't redistribute the original images. The
+generated patches in `generated/` come from them and follow the same licence.

@@ -94,8 +94,8 @@ python tools/make_tables.py <downloaded folder>
 ```
 
 Locally, set `IGG_DATA` (MVTec folder) and `IGG_ARTEFACTS` (folder with `ema_A.pt`,
-`ema_B.pt`, `ema_C.pt`). With `IGG_DRY=1` the notebook runs on CPU in a few minutes with tiny
-sizes. That's only useful to check that nothing crashes, the results mean nothing.
+`ema_B.pt`, `ema_C.pt`). With `IGG_DRY=1` the notebook runs on CPU with tiny
+sizes (it took about 1h30 on a Kaggle CPU). That's only useful to check that nothing crashes, the results mean nothing.
 
 ## Problems we ran into
 

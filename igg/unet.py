@@ -137,7 +137,7 @@ def ddpm_unet() -> UNet:
 
 
 def seg_unet() -> UNet:
-    """Compact segmenter (~1.9 M parameters), no timestep, no attention."""
+    """Compact segmenter (2.03 M parameters), no timestep, no attention."""
     return UNet(in_ch=3, out_ch=1, ch=32, mults=(1, 2, 4), n_res=1, attn_res=(),
                 dropout=0.0, use_time=False)
 

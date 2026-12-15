@@ -23,6 +23,8 @@ def code(s):
 md(r"""
 # IndustryGuard Gen+ — Controlled industrial defect synthesis by diffusion inpainting
 
+**Team** (EMSI, AI & Data Science, 2026–2027): Ilias Berhil (DDPM model and training) · Mohamed Aymane Badia (utility study) · Adil Bouhoum (quality evaluation, GPU runs) · Achraf Abderrazik (writing, integration) · Othmane Moumen (data, protocol P)
+
 **Question.** Can a conditional DDPM, trained from scratch, insert plausible defects *only* inside a
 designated mask of a healthy texture — and do those synthetic defects help a segmenter find
 **real** defects better than simply drawing more procedural ones?

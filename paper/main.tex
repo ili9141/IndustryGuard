@@ -480,6 +480,16 @@ which it is not. The next steps are more segmenter seeds, a visibility-filtered 
 to test the label-noise explanation, larger patches, and object categories beyond
 textures.
 
+\section*{Author Contributions}
+I.~Berhil designed and trained the conditional DDPM: architecture, diffusion process, the three
+losses (A, B, C), EMA and DDIM sampling. M.~A.~Badia designed and ran the segmentation utility study:
+the segmenter, the four training conditions with the Proc+Proc control, and the paired bootstrap
+statistics. A.~Bouhoum built the generative quality evaluation and the a-priori selection rule, and
+ran the GPU experiments on Kaggle. A.~Abderrazik wrote the related work, introduction and discussion,
+and assembled the notebook and the repository. O.~Moumen prepared the dataset and the train/validation
+split, and implemented the procedural defect generator (protocol P). All authors reviewed the results
+and the manuscript.
+
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 

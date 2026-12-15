@@ -74,6 +74,18 @@ uses tiny sizes and is only a smoke test.
 To run it locally, point `IGG_DATA` at an MVTec AD folder and `IGG_ARTEFACTS` at a folder
 holding `ema_A.pt`, `ema_B.pt` and `ema_C.pt`.
 
+## Team
+
+EMSI, Artificial Intelligence and Data Science, 2026–2027.
+
+| Member | Part | Main files |
+|---|---|---|
+| Ilias Berhil | Conditional DDPM: architecture, losses A/B/C, EMA, DDIM sampling, training | `igg/unet.py`, `igg/diffusion.py`, `igg/train_ddpm.py` |
+| Mohamed Aymane Badia | Segmentation utility study: segmenter, conditions, Proc+Proc control, bootstrap CIs | `igg/segment.py`, `igg/conditions.py`, `igg/utility.py` |
+| Adil Bouhoum | Generative quality evaluation, selection rule, GPU runs on Kaggle | `igg/quality.py`, `tools/kaggle_job.py` |
+| Achraf Abderrazik | Related work, introduction and discussion, notebook and repository integration | `tools/make_notebook.py`, `tools/make_tables.py`, `paper/` |
+| Othmane Moumen | Dataset, train/val split, procedural defect generator (protocol P) | `igg/data.py`, `igg/procedural.py`, `igg/pairs.py`, `splits/` |
+
 ## Licence
 
 MVTec AD is CC BY-NC-SA 4.0: the source images are not redistributed here. The generated patches in `generated/` are derived from them and carry

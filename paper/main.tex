@@ -22,6 +22,8 @@ Artificial Intelligence and Data Science, 2026--2027}
 }
 
 \maketitle
+\thispagestyle{plain}
+\pagestyle{plain}
 
 % =====================================================================================
 \begin{abstract}
@@ -285,14 +287,17 @@ redistributed (CC BY-NC-SA 4.0).
 \centering
 \caption{Data used (MVTec AD, after our split).}
 \label{tab:data}
-\footnotesize
-\begin{tabular}{lccccl}
+\scriptsize
+\begin{tabular}{lcccc}
 \toprule
- & train & val & test & test & real defect types \\
- & healthy & healthy & healthy & defective & (test) \\
+ & train & val & test & test \\
+ & healthy & healthy & healthy & defective \\
 \midrule
-leather & 196 & 49 & 32 & 92 & color, cut, fold, glue, poke \\
-tile    & 184 & 46 & 33 & 84 & crack, glue strip, gray stroke, oil, rough \\
+leather & 196 & 49 & 32 & 92 \\
+\multicolumn{5}{l}{\quad real defects: color, cut, fold, glue, poke} \\
+\midrule
+tile    & 184 & 46 & 33 & 84 \\
+\multicolumn{5}{l}{\quad real defects: crack, glue strip, gray stroke, oil, rough} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -307,7 +312,8 @@ training triplets (the data loader is deterministic per index).
 \centering
 \caption{Hyperparameters.}
 \label{tab:hparams}
-\footnotesize
+\scriptsize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lll}
 \toprule
  & DDPM (A, B, C) & Segmenter \\

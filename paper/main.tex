@@ -41,7 +41,9 @@ control that adds the same number of procedural defects on the very same patches
 DDPM condition, isolating what the diffusion model adds beyond its own training distribution.
 The explicit preservation loss (B) is the clear winner on quality: its off-mask MSE (0.0030) is
 2.7$\times$ lower than plain noise prediction (0.0081) and 6.6$\times$ lower than the defect-weighted
-loss (0.0196), with no sign of memorisation. On real defects, adding B's defects does not change
+loss (0.0196), with no sign of memorisation. Retraining all three losses with two more seeds
+confirms B's lead at every seed (2.7--12$\times$ lower off-mask MSE than A and C), while the order
+between A and C is not stable. On real defects, adding B's defects does not change
 leather segmentation (pixel AUROC 0.910 vs.\ 0.902 for Proc+Proc, n.s.), but it raises tile from
 0.938 to 0.949, a gain of $+0.011$ over both the procedural baseline and the Proc+Proc control
 whose 95\,\% test-image bootstrap intervals exclude zero at both mixing ratios; with three
@@ -357,8 +359,8 @@ never seen in training. All three configurations draw a defect: their mean in-ma
 the visibility condition of the selection rule is met by all of them. They differ sharply in how well
 they leave the rest of the patch alone. B has the lowest off-mask error (MSE 0.0030, PSNR 33.0\,dB,
 SSIM 0.924), the smallest seam error, and the highest adherence (59\,\% of the change energy inside
-$m$); A follows (0.0081, 27.9\,dB, 45\,\%), and C is the worst (0.0196, 22.8\,dB, 27\,\%). The
-a-priori rule therefore selects \textbf{B}. Visually (Fig.~\ref{fig:samples}), the off-mask errors of A
+$m$); A follows (0.0081, 27.9\,dB, 45\,\%), and C is the worst (0.0196, 22.8\,dB, 27\,\%) at this
+seed. The a-priori rule therefore selects \textbf{B}. Visually (Fig.~\ref{fig:samples}), the off-mask errors of A
 and C are not local noise but \emph{global} drifts---the whole patch turns greyer, darker or grainier
 (columns 3 and 6)---while B keeps the texture and its colour.
 
@@ -371,6 +373,25 @@ distance to 4,000 training triplets is 3\,\% \emph{larger} than that of fresh pr
 recomposition (C + recomp.) restores exact preservation by construction, at the cost of a weaker
 in-mask change (0.145): the defect is partly overwritten by the re-injected background at every
 step.
+
+\input{tables/seeds}
+\textbf{Seed study.} To check that this ranking is not an artefact of one training run, A, B and C
+were retrained with seeds 1 and 2, everything else unchanged. The seed fixes the initialisation, the
+stream of training triplets and the diffusion noise, and at a given seed the three losses share them.
+The six new models were evaluated with exactly the pairs and sampling noise of
+Table~\ref{tab:quality}; re-running this evaluation on the seed-0 weights reproduces that table to
+the last digit. Table~\ref{tab:seeds} gives the result. The seed effect is large: A's off-mask MSE
+varies by a factor of 7 between seeds (0.0027--0.0187), and seed 1 is the best run for all three
+losses. B's lead survives it. In every one of the six seed $\times$ family cells, B has the lowest
+off-mask and seam MSE, the highest PSNR, SSIM and adherence, and the lowest diversity. At the same
+seed, its off-mask MSE is 2.7--9.4$\times$ lower than A's and 4.5--12$\times$ lower than C's, so the
+seed-0 gap to A quoted above is the smallest of the three, not a lucky one. The order between A and
+C, however, does not hold: C is worse than A at seeds 0 and 1 but better at seed 2 (0.0158 vs.\
+0.0187), their means (0.0098 vs.\ 0.0130) are within one standard deviation, and their diversity
+order swaps as well. We therefore claim only that B is better than both. Every configuration keeps
+a mean in-mask change above that of the procedural defects at every seed (minimum 0.160), so the
+visibility condition holds throughout. The memorisation check and the utility study below were not
+repeated; they use the seed-0 generator.
 
 \begin{figure*}[t]
 \centering
@@ -440,7 +461,9 @@ global colour and grain drifts, not local artefacts. C makes this worse. It mult
 error on the 2--7\,\% of defect pixels by 9, so the background takes a smaller share of a loss whose
 total budget is unchanged. Its preservation term is the same as B's, but it now competes against a
 much larger in-mask term. The model spends its capacity on the defect and lets the background drift:
-C has the highest diversity, but the lowest adherence and the worst preservation. For controlled
+C has the lowest adherence at every seed and the worst preservation at two of three. The seed study
+does not, however, separate C from A on preservation, so this part of the explanation is weaker than
+the part about B. For controlled
 insertion, an explicit image-space constraint on what must \emph{not} change is more effective than
 re-weighting what must.
 
@@ -463,9 +486,10 @@ protocol P imitates and which a 64-px DDPM trained on protocol P cannot invent. 
 result comes from augmentation and the DDPM at $r{=}1$ (about $+0.02$, n.s.), a hint that more seeds
 could resolve, not a finding.
 
-\textbf{Limitations.} (i) Each DDPM configuration was trained once (one seed); the A/B/C ranking is
-large relative to plausible seed effects (a factor of 2.7--6.6 in off-mask MSE), but it is not
-measured. (ii) $\lambda_p=1$ and $\lambda_m=2$ were fixed a priori, so C may be unfairly penalised by
+\textbf{Limitations.} (i) Each DDPM configuration was trained with three seeds. That is enough to show
+that B's lead exceeds the seed effect, which is itself large (a factor of 7 in A's off-mask MSE), but
+not to rank A against C; and the memorisation check and the utility study use the seed-0 generator
+only. (ii) $\lambda_p=1$ and $\lambda_m=2$ were fixed a priori, so C may be unfairly penalised by
 its weight. (iii) Patches are $64\times64$; the segmenter is tested on full $256\times256$ images,
 and the border false positives show the cost of that gap. (iv) Only two categories, both textures.
 (v) The DDPM learns the procedural distribution and nothing else; no real defect was used, by design.
@@ -476,7 +500,8 @@ the tile gain is significant for the former and of the same order as the latter.
 We trained a 7-channel conditional DDPM from scratch to insert defects inside a mask of an
 industrial texture, and compared three losses under an identical budget. An explicit preservation
 term outside the mask (B) is decisively better than plain noise prediction or defect re-weighting:
-2.7--6.6$\times$ lower off-mask error, no global drift, and no memorisation. Used as extra training
+2.7--12$\times$ lower off-mask error at each of three training seeds, no global drift, and no
+memorisation. Used as extra training
 data for a segmenter evaluated on the real MVTec AD defects, B's defects bring no measurable change
 on leather and a small gain on tile ($+0.011$ pixel AUROC) over both the procedural baseline and a
 Proc+Proc control of the same size on the same patches. This gain is significant under a paired

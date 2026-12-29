@@ -97,14 +97,14 @@ def username(account: int) -> str:
     raise SystemExit("no username")
 
 
-def bundle() -> str:
+def bundle(notebook: bool = True) -> str:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for folder in ("igg", "splits"):
             for p in (ROOT / folder).rglob("*"):
                 if p.is_file() and "__pycache__" not in p.parts:
                     z.write(p, p.relative_to(ROOT).as_posix())
-        for p in ROOT.glob("*.ipynb"):  # the deliverable notebook, executed on Kaggle
+        for p in (ROOT.glob("*.ipynb") if notebook else []):  # the deliverable notebook, executed on Kaggle
             z.write(p, p.name)
     return base64.b64encode(buf.getvalue()).decode()
 
@@ -117,7 +117,7 @@ def push(a):
     folder = KERNELS / a.slug
     folder.mkdir(parents=True, exist_ok=True)
     env = dict(e.split("=", 1) for e in (a.env or []))
-    (folder / "run.py").write_text(RUNNER.format(bundle=bundle(), jobs=repr(jobs),
+    (folder / "run.py").write_text(RUNNER.format(bundle=bundle(not a.no_notebook), jobs=repr(jobs),
                                                  setup=repr(a.setup or []), env=repr(env)),
                                    encoding="utf-8")
     user = username(a.account)
@@ -143,6 +143,9 @@ def main():
     p.add_argument("--source", action="append", help="extra dataset slug")
     p.add_argument("--kernel-source", action="append", help="another kernel whose output to mount")
     p.add_argument("--cpu", action="store_true")
+    # The executed notebook is 6.7 MB; inside run.py the push then fails with "Connection aborted".
+    # Jobs that only run `-m igg...` (training, the seed study) do not need it.
+    p.add_argument("--no-notebook", action="store_true")
     # Public only so another account can mount the output (see igg/share.py).
     p.add_argument("--public", action="store_true")
     # Leave unset (as the Specialist kernels did): Kaggle picks its current GPU (T4 x2).

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Seed study. A, B and C retrained with seeds 1 and 2, everything else identical, and evaluated
+with the protocol of Table~\ref{tab:quality} (same pairs, same sampling noise; mean over both
+families). Seed 0 is the run of Table~\ref{tab:quality}. Off-mask MSE in units of $10^{-3}$.
+Mean $\pm$ std over the three seeds.}
+\label{tab:seeds}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+ & off-mask MSE & off-mask MSE & adherence & LPIPS div. \\
+ & seed 0 / 1 / 2 & mean $\pm$ std & mean $\pm$ std & mean $\pm$ std \\
+\midrule
+A & 8.1 / 2.7 / 18.7 & 9.8 $\pm$ 8.1 & 0.44 $\pm$ 0.12 & 0.188 $\pm$ 0.039 \\
+\textbf{B} & 3.0 / 0.3 / 3.5 & 2.2 $\pm$ 1.7 & 0.63 $\pm$ 0.10 & 0.153 $\pm$ 0.016 \\
+C & 19.6 / 3.5 / 15.8 & 13.0 $\pm$ 8.4 & 0.33 $\pm$ 0.08 & 0.185 $\pm$ 0.027 \\
+\bottomrule
+\end{tabular}
+\end{table}

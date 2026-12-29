@@ -54,6 +54,7 @@ igg/                         our code, imported by the notebook
   diffusion.py                 cosine schedule, losses A/B/C, DDIM sampling, EMA
   train_ddpm.py                training script
   quality.py                   quality metrics
+  seed_quality.py              quality of the seed-study runs, same protocol as the notebook
   segment.py, conditions.py, utility.py   segmentation experiment
 splits/split.json            our train/val split (fixed, so everyone uses the same images)
 generated/                   generated defects (.npz) + preview images
@@ -93,6 +94,19 @@ python tools/kaggle_job.py push 1 ig-final --setup "pip install -q lpips" \
 python tools/make_tables.py <downloaded folder>
 ```
 
+**4. Seed study** (A, B and C retrained with seeds 1 and 2, then measured exactly like the notebook).
+Train like step 1 with `--seed 1` / `--seed 2` and `--out ../out/A_s1` etc., then evaluate each run;
+the seed-0 weights are evaluated again as a check, they must give the notebook's numbers:
+
+```bash
+python tools/kaggle_job.py push 1 ig-seedq-ab1 --no-notebook --setup "pip install -q lpips" \
+  --kernel-source <user>/ig-seed1-ab --kernel-source <user>/ig-share-ab \
+  --job "Q0:0:-m igg.seed_quality --run A_s0=/A/ema_A.pt --run B_s0=/B/ema_B.pt --out ../out/q_s0ab" \
+  --job "Q1:1:-m igg.seed_quality --run A_s1=A_s1/ema_A.pt --run B_s1=B_s1/ema_B.pt --out ../out/q_s1ab"
+# same for A_s2/B_s2 and C_s0/C_s1/C_s2, then:
+python tools/seed_table.py <downloaded folders>   # -> results/seeds.json + paper/tables/seeds.tex
+```
+
 Locally, set `IGG_DATA` (MVTec folder) and `IGG_ARTEFACTS` (folder with `ema_A.pt`,
 `ema_B.pt`, `ema_C.pt`). With `IGG_DRY=1` the notebook runs on CPU with tiny
 sizes (it took about 1h30 on a Kaggle CPU). That's only useful to check that nothing crashes, the results mean nothing.
@@ -109,12 +123,17 @@ Writing these down because each one cost us time:
 - **Our first confidence intervals did not contain the mean.** The AUROC was computed from
   histograms with linear bins, and almost all the pixels fell into the first bin. We switched to
   bins on the logit scale and checked against an exact AUROC.
+- **Our evaluation numbers changed on CPU.** Re-running the seed-0 models on a CPU gave numbers up
+  to 8 % off: the CPU and the GPU don't draw the same random noise from the same seed. On GPU they
+  matched the notebook exactly, so all the seed-study evaluations ran on GPU.
 - Kaggle can't mount another account's private outputs, so we had to re-publish the
   checkpoints in a public kernel (`igg/share.py`).
 
 ## Limits / what we would do next
 
-- Each DDPM was trained only once (one seed). There was no time for more.
+- Each DDPM was trained with 3 seeds (0, 1, 2). B is the best at every seed, but the seed changes
+  the results a lot (up to 7x for A), and 3 seeds are not enough to say if A is better than C.
+  The segmentation part still uses only the seed-0 model.
 - Only 64x64 patches and two categories (both textures).
 - The DDPM only learns from our procedural defects, so it can't invent defects that don't look like them.
 - 3 seeds for the segmenter is not much. With more we could say if the tile gain is real.
